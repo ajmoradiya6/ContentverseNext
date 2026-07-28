@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk.Worker">
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>dotnet-Contentverse.Worker.Document-4a609c40-4217-4bec-9a76-996932899816</UserSecretsId>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.9" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Contentverse.Platform\Contentverse.Platform.csproj" />
+    <ProjectReference Include="..\Contentverse.Contracts\Contentverse.Contracts.csproj" />
+    <ProjectReference Include="..\Contentverse.Infrastructure.PostgreSql\Contentverse.Infrastructure.PostgreSql.csproj" />
+    <ProjectReference Include="..\Contentverse.Worker.Common\Contentverse.Worker.Common.csproj" />
+  </ItemGroup>
+</Project>

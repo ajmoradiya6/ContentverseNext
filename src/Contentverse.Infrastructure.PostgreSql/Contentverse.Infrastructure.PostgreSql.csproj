@@ -1,0 +1,27 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Contentverse.Platform\Contentverse.Platform.csproj" />
+    <ProjectReference Include="..\Contentverse.Contracts\Contentverse.Contracts.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Tenancy\Contentverse.Modules.Tenancy.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Licensing\Contentverse.Modules.Licensing.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Audit\Contentverse.Modules.Audit.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Repository\Contentverse.Modules.Repository.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Configuration\Contentverse.Modules.Configuration.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Notifications\Contentverse.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Identity\Contentverse.Modules.Identity.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.UserPreferences\Contentverse.Modules.UserPreferences.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Viewer\Contentverse.Modules.Viewer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Npgsql" Version="9.0.3" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

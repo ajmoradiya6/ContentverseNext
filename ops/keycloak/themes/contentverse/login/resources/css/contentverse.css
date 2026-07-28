@@ -1,0 +1,435 @@
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/inter-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/inter-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("../fonts/inter-latin-600-normal.woff2") format("woff2");
+}
+
+:root {
+  --cv-page: #f7f7fa;
+  --cv-surface: #ffffff;
+  --cv-border: #e7e7ee;
+  --cv-border-strong: #d8d8e2;
+  --cv-text: #17171c;
+  --cv-secondary: #62626d;
+  --cv-muted: #8a8a95;
+  --cv-primary: #6550e8;
+  --cv-primary-hover: #5743d4;
+  --cv-primary-soft: #f1eeff;
+  --cv-danger: #d92d20;
+  --cv-danger-soft: #fff1f0;
+  --cv-radius: 8px;
+  --pf-v5-global--FontFamily--text: "Inter", Arial, sans-serif;
+  --pf-v5-global--FontFamily--heading: "Inter", Arial, sans-serif;
+  --pf-v5-global--primary-color--100: var(--cv-primary);
+  --pf-v5-global--primary-color--200: var(--cv-primary-hover);
+}
+
+html,
+body,
+#keycloak-bg {
+  min-height: 100%;
+  color: var(--cv-text);
+  background: var(--cv-page) !important;
+  font-family: "Inter", Arial, sans-serif;
+  letter-spacing: 0;
+}
+
+body {
+  margin: 0;
+}
+
+.pf-v5-c-login {
+  min-height: 100vh;
+  padding: 0;
+  background: var(--cv-page);
+}
+
+.pf-v5-c-login__container {
+  width: min(440px, calc(100vw - 32px));
+  margin: auto;
+  padding: 30px 32px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  border: 1px solid var(--cv-border);
+  border-radius: 10px;
+  background: var(--cv-surface);
+  box-shadow: none;
+}
+
+.pf-v5-c-login__header {
+  margin: 0;
+  min-height: 40px;
+  padding: 0;
+}
+
+#kc-header-wrapper {
+  min-height: 40px;
+  margin: 0;
+  padding-left: 50px;
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+  color: var(--cv-text);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 18px;
+  text-align: left;
+  text-transform: none;
+}
+
+#kc-header-wrapper::before {
+  width: 40px;
+  height: 40px;
+  position: absolute;
+  left: 0;
+  top: 0;
+  content: "";
+  background: url("../img/contentverse-mark.svg") center / contain no-repeat;
+}
+
+#kc-header-wrapper::after {
+  content: "Document Management Platform";
+  color: var(--cv-muted);
+  font-size: 9px;
+  font-weight: 400;
+  line-height: 13px;
+}
+
+.pf-v5-c-login__main {
+  width: 100%;
+  margin: 0;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pf-v5-c-login__main-header,
+.pf-v5-c-login__main-body,
+.pf-v5-c-login__main-footer-band,
+.pf-v5-c-login__main-footer-links {
+  padding: 0;
+  background: transparent;
+}
+
+.pf-v5-c-login__main-header {
+  margin-bottom: 22px;
+}
+
+.pf-v5-c-title,
+#kc-page-title {
+  margin: 0;
+  color: var(--cv-text);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 30px;
+  letter-spacing: 0;
+}
+
+#kc-content,
+#kc-content-wrapper,
+#kc-form,
+#kc-form-wrapper {
+  width: 100%;
+}
+
+.pf-v5-c-form {
+  gap: 17px;
+}
+
+.pf-v5-c-form__group {
+  margin: 0;
+}
+
+.pf-v5-c-form__label,
+.pf-v5-c-form__label-text,
+label {
+  color: var(--cv-text);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.pf-v5-c-form-control,
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="tel"],
+select {
+  min-height: 42px;
+  color: var(--cv-text);
+  border: 1px solid var(--cv-border-strong);
+  border-radius: 6px;
+  background: var(--cv-surface);
+  box-shadow: none;
+  font-family: inherit;
+  font-size: 13px;
+}
+
+.pf-v5-c-form-control::after,
+.pf-v5-c-form-control::before {
+  border: 0;
+}
+
+.pf-v5-c-form-control:focus-within,
+input:focus,
+select:focus {
+  border-color: var(--cv-primary);
+  outline: 3px solid rgba(101, 80, 232, 0.13);
+  box-shadow: none;
+}
+
+.pf-v5-c-input-group {
+  display: flex;
+  border-radius: 6px;
+}
+
+.pf-v5-c-input-group .pf-v5-c-form-control {
+  min-width: 0;
+  flex: 1 1 auto;
+  border-radius: 6px 0 0 6px;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button {
+  width: 42px;
+  min-width: 42px;
+  flex: 0 0 42px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: var(--cv-secondary);
+  border-color: var(--cv-border-strong);
+  border-left: 0;
+  border-radius: 0 6px 6px 0;
+  background: var(--cv-surface);
+}
+
+.pf-v5-c-input-group .pf-v5-c-button:hover {
+  color: var(--cv-primary);
+  background: var(--cv-primary-soft);
+}
+
+.pf-v5-c-input-group .pf-v5-c-button:focus-visible {
+  position: relative;
+  outline: 3px solid rgba(101, 80, 232, 0.13);
+  outline-offset: 1px;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button i {
+  width: 17px;
+  height: 17px;
+  display: block;
+  color: currentColor;
+  font-size: 0;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button i::before {
+  width: 100%;
+  height: 100%;
+  display: block;
+  content: "";
+  background: currentColor;
+  -webkit-mask: url("../img/eye.svg") center / contain no-repeat;
+  mask: url("../img/eye.svg") center / contain no-repeat;
+}
+
+.pf-v5-c-input-group .pf-v5-c-button i.fa-eye-slash::before {
+  -webkit-mask-image: url("../img/eye-off.svg");
+  mask-image: url("../img/eye-off.svg");
+}
+
+.pf-v5-c-button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  box-shadow: none;
+}
+
+.pf-v5-c-button.pf-m-primary,
+#kc-login,
+input[type="submit"] {
+  color: #ffffff;
+  border-color: var(--cv-primary);
+  background: var(--cv-primary);
+}
+
+.pf-v5-c-button.pf-m-primary:hover,
+#kc-login:hover,
+input[type="submit"]:hover {
+  border-color: var(--cv-primary-hover);
+  background: var(--cv-primary-hover);
+}
+
+.pf-v5-c-button.pf-m-secondary {
+  color: var(--cv-text);
+  border-color: var(--cv-border-strong);
+  background: var(--cv-surface);
+}
+
+a {
+  color: var(--cv-primary);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+a:hover {
+  color: var(--cv-primary-hover);
+  text-decoration: underline;
+}
+
+.pf-v5-c-check__label,
+#kc-form-options,
+#kc-form-options label {
+  color: var(--cv-secondary);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.pf-v5-c-check__input {
+  accent-color: var(--cv-primary);
+}
+
+#kc-form-options,
+#kc-form-buttons {
+  margin: 0;
+}
+
+#kc-info {
+  margin-top: 22px;
+  padding-top: 20px;
+  color: var(--cv-secondary);
+  border-top: 1px solid var(--cv-border);
+  background: transparent;
+  font-size: 12px;
+  text-align: center;
+}
+
+#kc-info-wrapper,
+#kc-registration-container {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+#kc-social-providers {
+  margin-top: 22px;
+}
+
+#kc-social-providers hr {
+  border: 0;
+  border-top: 1px solid var(--cv-border);
+}
+
+#kc-social-providers h2 {
+  color: var(--cv-muted);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+#kc-social-providers .pf-v5-c-button {
+  color: var(--cv-text);
+  border: 1px solid var(--cv-border-strong);
+  background: var(--cv-surface);
+}
+
+#kc-social-providers .pf-v5-c-button:hover {
+  border-color: var(--cv-primary);
+  background: var(--cv-primary-soft);
+}
+
+.pf-v5-c-alert {
+  margin-bottom: 20px;
+  padding: 12px;
+  border: 1px solid var(--cv-border);
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.pf-v5-c-alert.pf-m-danger {
+  color: var(--cv-danger);
+  border-color: #f3c7c3;
+  background: var(--cv-danger-soft);
+}
+
+.pf-v5-c-alert__title {
+  font-size: 12px;
+  line-height: 18px;
+}
+
+.pf-v5-c-form-control[aria-invalid="true"],
+input[aria-invalid="true"] {
+  border-color: var(--cv-danger);
+}
+
+.pf-v5-c-form__helper-text.pf-m-error,
+.pf-v5-c-helper-text__item.pf-m-error {
+  color: var(--cv-danger);
+  font-size: 11px;
+}
+
+#kc-locale,
+#kc-locale-dropdown {
+  color: var(--cv-secondary);
+  font-size: 11px;
+}
+
+.subtitle,
+.instruction,
+#kc-info,
+#kc-attempted-username {
+  color: var(--cv-secondary);
+  font-size: 12px;
+  line-height: 18px;
+}
+
+@media (max-width: 520px) {
+  .pf-v5-c-login {
+    align-items: stretch;
+  }
+
+  .pf-v5-c-login__container {
+    width: 100%;
+    min-height: 100vh;
+    padding: 24px 20px;
+    justify-content: center;
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Contentverse.Modules.Configuration\Contentverse.Modules.Configuration.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.FeatureFlags\Contentverse.Modules.FeatureFlags.csproj" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

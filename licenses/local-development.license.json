@@ -1,0 +1,42 @@
+{
+  "licenseVersion": 1,
+  "licenseId": "local-development-license",
+  "tenantId": "contentverse-internal",
+  "customerName": "Contentverse Internal Development",
+  "deploymentMode": "OnPremises",
+  "issuedAt": "2026-07-15T00:00:00Z",
+  "expiresAt": "2027-07-15T00:00:00Z",
+  "features": [
+    "repository.documents",
+    "viewer.annotations",
+    "feature-flags.local"
+  ],
+  "limits": {
+    "users": 50,
+    "storageGb": 100,
+    "tenants": 1
+  },
+  "signature": null,
+  "plans": [
+    {
+      "planCode": "contentverse-enterprise",
+      "displayName": "Contentverse Enterprise",
+      "description": "Local unsigned enterprise plan for Contentverse development.",
+      "features": [
+        "repository.documents",
+        "viewer.annotations",
+        "feature-flags.local"
+      ]
+    }
+  ],
+  "seatPools": [
+    {
+      "poolCode": "enterprise-named",
+      "displayName": "Enterprise Named Seats",
+      "planCode": "contentverse-enterprise",
+      "seatType": "Named",
+      "capacity": 50,
+      "leaseDurationSeconds": 300
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+@Contentverse.Api_HostAddress = http://localhost:5038
+
+GET {{Contentverse.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
+
+GET {{Contentverse.Api_HostAddress}}/admin/configuration
+X-Contentverse-Tenant-Id: {{TenantId}}
+
+###
+
+GET {{Contentverse.Api_HostAddress}}/admin/identity-providers
+X-Contentverse-Tenant-Id: {{TenantId}}
+
+###
+
+@TenantId = contentverse-internal
+
+GET {{Contentverse.Api_HostAddress}}/api/me/preferences
+X-Contentverse-Tenant-Id: {{TenantId}}
+
+###
+
+PUT {{Contentverse.Api_HostAddress}}/api/me/preferences/preferences.viewer.zoom
+X-Contentverse-Tenant-Id: {{TenantId}}
+Content-Type: application/json
+
+{
+  "roomId": null,
+  "value": "FitPage",
+  "expectedVersion": 0
+}
+
+###

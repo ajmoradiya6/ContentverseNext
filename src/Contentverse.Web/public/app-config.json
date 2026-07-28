@@ -1,0 +1,12 @@
+{
+  "apiBaseUrl": "/backend",
+  "deploymentMode": "Saas",
+  "oidc": {
+    "enabled": true,
+    "authority": "http://localhost:8080/realms/contentverse",
+    "clientId": "contentverse-web",
+    "scope": "openid profile email",
+    "redirectUri": "http://localhost:5173/auth/callback",
+    "postLogoutRedirectUri": "http://localhost:5173/"
+  }
+}

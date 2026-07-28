@@ -1,0 +1,15 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Contentverse.Platform\Contentverse.Platform.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Tenancy\Contentverse.Modules.Tenancy.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Licensing\Contentverse.Modules.Licensing.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

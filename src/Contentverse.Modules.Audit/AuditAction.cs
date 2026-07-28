@@ -1,0 +1,53 @@
+namespace Contentverse.Modules.Audit;
+
+public static class AuditAction
+{
+    public const string IdentityResolved = "identity.resolved";
+    public const string FeatureChecked = "feature.checked";
+    public const string LicenseImported = "license.imported";
+    public const string TenantAccessDenied = "tenant.access_denied";
+    public const string DocumentJobCreated = "document_job.created";
+    public const string DocumentJobCompleted = "document_job.completed";
+    public const string RoomSaved = "room.saved";
+    public const string RoomCreated = "room.created";
+    public const string RoomUpdated = "room.updated";
+    public const string RoomArchived = "room.archived";
+    public const string RoomRestored = "room.restored";
+    public const string DeploymentSaved = "deployment.saved";
+    public const string SecretReferenceSaved = "secret_reference.saved";
+    public const string EmailNotificationQueued = "email_notification.queued";
+    public const string EmailNotificationSent = "email_notification.sent";
+    public const string EmailNotificationFailed = "email_notification.failed";
+    public const string ConfigurationChanged = "configuration.changed";
+    public const string ConfigurationReset = "configuration.reset";
+    public const string ConfigurationHistoryViewed = "configuration.history_viewed";
+    public const string EmailProfileSaved = "email_profile.saved";
+    public const string EmailProfileAssigned = "email_profile.assigned";
+    public const string UserPreferenceChanged = "user_preference.changed";
+    public const string UserPreferenceReset = "user_preference.reset";
+    public const string UserPreferenceHistoryViewed = "user_preference.history_viewed";
+    public const string IdentityProviderSaved = "identity_provider.saved";
+    public const string IdentityProviderHistoryViewed = "identity_provider.history_viewed";
+    public const string AccessProfileSaved = "access_profile.saved";
+    public const string ExternalGroupMappingSaved = "external_group_mapping.saved";
+    public const string NamedSeatAssigned = "named_seat.assigned";
+    public const string NamedSeatReleased = "named_seat.released";
+    public const string SaasMemberInvited = "saas_member.invited";
+    public const string SaasInvitationRevoked = "saas_invitation.revoked";
+    public const string SaasMemberChanged = "saas_member.changed";
+    public const string SaasCheckoutStarted = "saas_billing.checkout_started";
+    public const string SaasSeatChangeRequested = "saas_billing.seat_change_requested";
+    public const string SaasBillingPortalOpened = "saas_billing.portal_opened";
+    public const string SaasSubscriptionChanged = "saas_billing.subscription_changed";
+    public const string SaasOrganizationCreated = "saas_organization.created";
+    public const string SaasOrganizationRenamed = "saas_organization.renamed";
+    public const string SaasOrganizationClosureRequested = "saas_organization.closure_requested";
+    public const string SaasOrganizationRestored = "saas_organization.restored";
+    public const string LegacyConfigurationImported = "legacy_configuration.imported";
+    public const string DocumentCreated = "document.created";
+    public const string DocumentVersionCreated = "document_version.created";
+    public const string DocumentManifestViewed = "document.manifest_viewed";
+    public const string DocumentArtifactDownloaded = "document_artifact.downloaded";
+    public const string LegacyDocumentImported = "legacy_document.imported";
+    public const string ViewerRouted = "viewer.routed";
+}

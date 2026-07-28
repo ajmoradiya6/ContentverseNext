@@ -1,0 +1,33 @@
+**/bin/
+**/obj/
+**/publish/
+**/TestResults/
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+node_modules/
+dist/
+coverage/
+*.log
+*.pid
+*.db
+*.db-shm
+*.db-wal
+.local/
+data/
+
+# Local configuration and credentials
+.env
+.env.*
+!.env.example
+appsettings.*.local.json
+secrets/
+*.pfx
+*.p12
+*.key
+
+# Operating-system files
+.DS_Store
+Thumbs.db

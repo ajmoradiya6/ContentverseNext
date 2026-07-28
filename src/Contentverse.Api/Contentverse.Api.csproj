@@ -1,0 +1,32 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <ItemGroup>
+    <ProjectReference Include="..\Contentverse.Platform\Contentverse.Platform.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Tenancy\Contentverse.Modules.Tenancy.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Licensing\Contentverse.Modules.Licensing.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.FeatureFlags\Contentverse.Modules.FeatureFlags.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Identity\Contentverse.Modules.Identity.csproj" />
+    <ProjectReference Include="..\Contentverse.Contracts\Contentverse.Contracts.csproj" />
+    <ProjectReference Include="..\Contentverse.Infrastructure.PostgreSql\Contentverse.Infrastructure.PostgreSql.csproj" />
+    <ProjectReference Include="..\Contentverse.Infrastructure.Storage\Contentverse.Infrastructure.Storage.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Audit\Contentverse.Modules.Audit.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Repository\Contentverse.Modules.Repository.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Configuration\Contentverse.Modules.Configuration.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Notifications\Contentverse.Modules.Notifications.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.UserPreferences\Contentverse.Modules.UserPreferences.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Viewer\Contentverse.Modules.Viewer.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.9" />
+    <PackageReference Include="Stripe.net" Version="52.1.0" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UserSecretsId>c69cedbe-7e4c-4ea5-80c0-c52b41e865da</UserSecretsId>
+  </PropertyGroup>
+
+</Project>
