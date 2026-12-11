@@ -74,7 +74,7 @@ docker compose up -d
 Open:
 
 ```text
-http://localhost:8080
+http://localhost:8180
 ```
 
 Admin credentials:
@@ -99,7 +99,7 @@ In Keycloak Admin Console:
 5. Valid issuer should become:
 
 ```text
-http://localhost:8080/realms/contentverse
+http://localhost:8180/realms/contentverse
 ```
 
 Contentverse config:
@@ -109,7 +109,7 @@ Contentverse config:
   "Identity": {
     "Mode": "Keycloak",
     "Keycloak": {
-      "Authority": "http://localhost:8080/realms/contentverse",
+      "Authority": "http://localhost:8180/realms/contentverse",
       "Audience": "contentverse-api",
       "RequireHttpsMetadata": false
     }

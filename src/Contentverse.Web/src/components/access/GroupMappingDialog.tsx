@@ -58,7 +58,7 @@ export function GroupMappingDialog({ open, mapping, profiles, groupSuggestions, 
       <Dialog.Portal>
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog access-dialog access-dialog--mapping">
-          <div className="dialog__title-row"><div><Dialog.Title>{mapping ? 'Edit group mapping' : 'Map identity group'}</Dialog.Title><Dialog.Description>Resolve an exact provider group claim to a licensed access profile.</Dialog.Description></div><Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
+          <div className="dialog__title-row"><div><Dialog.Title>{mapping ? 'Edit group mapping' : 'Map identity group'}</Dialog.Title><Dialog.Description className="dialog__description">Resolve an exact provider group claim to a licensed access profile.</Dialog.Description></div><Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
           <form onSubmit={submit}>
             <label className="field"><span>Identity provider</span><input value={providerId} onChange={event => setProviderId(event.target.value)} placeholder="keycloak" /></label>
             <label className="field"><span>External group identifier</span><input list="external-group-suggestions" value={groupId} onChange={event => { setGroupId(event.target.value); if (!groupPath) setGroupPath(event.target.value) }} placeholder="/Contentverse/DocumentUsers" /><datalist id="external-group-suggestions">{groupSuggestions.map(group => <option key={group} value={group} />)}</datalist><small>Must exactly match the validated token group claim.</small></label>

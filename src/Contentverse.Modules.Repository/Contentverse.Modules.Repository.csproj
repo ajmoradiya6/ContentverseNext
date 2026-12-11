@@ -3,6 +3,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Contentverse.Modules.Tenancy\Contentverse.Modules.Tenancy.csproj" />
     <ProjectReference Include="..\Contentverse.Contracts\Contentverse.Contracts.csproj" />
+    <ProjectReference Include="..\Contentverse.Platform\Contentverse.Platform.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

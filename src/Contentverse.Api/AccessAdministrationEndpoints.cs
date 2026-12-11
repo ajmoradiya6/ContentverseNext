@@ -112,6 +112,62 @@ internal static class AccessAdministrationEndpoints
                 : Results.Ok(await repository.ListGroupMappingsAsync(tenant.Current.TenantId, ct));
         });
 
+        group.MapGet("/directory-sync", async (
+            ITenantContextAccessor tenant, IIdentityResolver identity,
+            IDirectorySynchronizationRepository directory, CancellationToken ct) =>
+        {
+            var admin = await ResolveLicensingAdminAsync(tenant, identity, ct);
+            return admin.User is null ? admin.Error! : Results.Ok(await directory.ListPoliciesAsync(tenant.Current.TenantId, ct));
+        });
+
+        group.MapPut("/directory-sync/{providerId}", async (
+            string providerId, SaveDirectorySyncPolicyRequest request,
+            ITenantContextAccessor tenant, IIdentityResolver identity,
+            IDirectorySynchronizationRepository directory, IAuditTrail audit, CancellationToken ct) =>
+        {
+            var admin = await ResolveLicensingAdminAsync(tenant, identity, ct);
+            if (admin.User is null) return admin.Error!;
+            var saved = await directory.SavePolicyAsync(new(tenant.Current.TenantId, providerId,
+                request.IsEnabled, request.MissingUserAction, request.GracePeriodDays,
+                request.ReactivateWhenFound, request.ReleaseNamedSeat, request.ExpectedVersion,
+                admin.User.UserId), ct);
+            await AuditAsync(audit, tenant.Current.TenantId, admin.User.UserId,
+                AuditAction.DirectorySyncPolicySaved, "DirectorySyncPolicy", providerId,
+                new Dictionary<string, string> { ["enabled"] = saved.IsEnabled.ToString(),
+                    ["missingUserAction"] = saved.MissingUserAction, ["gracePeriodDays"] = saved.GracePeriodDays.ToString(),
+                    ["version"] = saved.Version.ToString() }, ct);
+            return Results.Ok(saved);
+        });
+
+        group.MapGet("/directory-sync-runs", async (
+            string? providerId, int? limit, ITenantContextAccessor tenant, IIdentityResolver identity,
+            IDirectorySynchronizationRepository directory, CancellationToken ct) =>
+        {
+            var admin = await ResolveLicensingAdminAsync(tenant, identity, ct);
+            return admin.User is null ? admin.Error! : Results.Ok(await directory.ListRunsAsync(
+                tenant.Current.TenantId, providerId, limit ?? 50, ct));
+        });
+
+        group.MapPost("/directory-sync/{providerId}/snapshot", async (
+            string providerId, ApplyDirectorySnapshotRequest request,
+            ITenantContextAccessor tenant, IIdentityResolver identity,
+            IDirectorySynchronizationRepository directory, IAuditTrail audit, CancellationToken ct) =>
+        {
+            var admin = await ResolveLicensingAdminAsync(tenant, identity, ct);
+            if (admin.User is null) return admin.Error!;
+            var users = (request.Users ?? []).Select(user => new DirectorySnapshotUser(
+                user.Subject, user.DisplayName, user.Email, user.IsEnabled, user.Groups ?? [])).ToArray();
+            var run = await directory.ApplySnapshotAsync(new(tenant.Current.TenantId, providerId,
+                string.IsNullOrWhiteSpace(request.Source) ? "Administrator import" : request.Source,
+                request.IsComplete, users, admin.User.UserId), ct);
+            await AuditAsync(audit, tenant.Current.TenantId, admin.User.UserId,
+                AuditAction.DirectorySnapshotApplied, "DirectorySyncRun", run.RunId.ToString(),
+                new Dictionary<string, string> { ["providerId"] = providerId,
+                    ["receivedUsers"] = run.ReceivedUsers.ToString(), ["createdUsers"] = run.CreatedUsers.ToString(),
+                    ["suspendedUsers"] = run.SuspendedUsers.ToString(), ["isComplete"] = run.IsComplete.ToString() }, ct);
+            return Results.Ok(run);
+        });
+
         group.MapPut("/group-mappings/{mappingId:guid}", async (
             Guid mappingId,
             SaveExternalGroupMappingRequest request,
@@ -301,4 +357,14 @@ internal static class AccessAdministrationEndpoints
         int Priority,
         bool IsActive,
         long? ExpectedVersion);
+
+    internal sealed record SaveDirectorySyncPolicyRequest(
+        bool IsEnabled, string MissingUserAction, int GracePeriodDays,
+        bool ReactivateWhenFound, bool ReleaseNamedSeat, long? ExpectedVersion);
+
+    internal sealed record ApplyDirectorySnapshotRequest(
+        string? Source, bool IsComplete, IReadOnlyList<DirectorySnapshotUserRequest>? Users);
+
+    internal sealed record DirectorySnapshotUserRequest(
+        string Subject, string DisplayName, string Email, bool IsEnabled, IReadOnlyList<string>? Groups);
 }

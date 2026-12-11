@@ -5,13 +5,18 @@
     <ProjectReference Include="..\Contentverse.Contracts\Contentverse.Contracts.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Tenancy\Contentverse.Modules.Tenancy.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Licensing\Contentverse.Modules.Licensing.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Marketplace\Contentverse.Modules.Marketplace.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Audit\Contentverse.Modules.Audit.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Repository\Contentverse.Modules.Repository.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Configuration\Contentverse.Modules.Configuration.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.DocumentTypes\Contentverse.Modules.DocumentTypes.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Forms\Contentverse.Modules.Forms.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Workflows\Contentverse.Modules.Workflows.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Notifications\Contentverse.Modules.Notifications.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Identity\Contentverse.Modules.Identity.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.UserPreferences\Contentverse.Modules.UserPreferences.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Viewer\Contentverse.Modules.Viewer.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Capture\Contentverse.Modules.Capture.csproj" />
   </ItemGroup>
 
   <ItemGroup>

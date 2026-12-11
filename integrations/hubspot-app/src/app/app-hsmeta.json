@@ -1,0 +1,36 @@
+{
+  "uid": "contentverse_next",
+  "type": "app",
+  "config": {
+    "name": "Contentverse Next",
+    "description": "Governed Contentverse documents, versions, and workflow status inside HubSpot.",
+    "distribution": "marketplace",
+    "auth": {
+      "type": "oauth",
+      "redirectUrls": ["https://contentverse.example.com/integrations/hubspot/oauth/callback"],
+      "requiredScopes": [
+        "oauth",
+        "crm.objects.companies.read",
+        "crm.objects.contacts.read",
+        "crm.objects.deals.read",
+        "crm.objects.notes.write",
+        "tickets",
+        "crm.objects.companies.write",
+        "crm.objects.contacts.write",
+        "crm.objects.deals.write"
+      ],
+      "optionalScopes": [],
+      "conditionallyRequiredScopes": []
+    },
+    "permittedUrls": {
+      "fetch": ["https://contentverse.example.com/api/integrations/hubspot/card"],
+      "iframe": [],
+      "img": []
+    },
+    "support": {
+      "supportEmail": "support@example.com",
+      "documentationUrl": "https://contentverse.example.com/docs/integrations/hubspot",
+      "supportUrl": "https://contentverse.example.com/support"
+    }
+  }
+}

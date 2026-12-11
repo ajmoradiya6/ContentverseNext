@@ -1,14 +1,14 @@
 import * as Dialog from '@radix-ui/react-dialog'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Building2, FileText, LoaderCircle, Pencil, RefreshCw,
+  Activity, Bell, Building2, CircleAlert, Clock3, FileText, LoaderCircle, MailCheck, Pencil, RefreshCw,
   RotateCcw, ShieldCheck, Trash2, UsersRound, X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
-import type { SaasOrganizationDetails } from '../types'
+import type { NotificationDeliveryHealth, SaasOrganizationDetails } from '../types'
 import { useWorkspace } from '../workspace/workspace-context'
 
 export function OrganizationSettingsPage() {
@@ -25,6 +25,12 @@ export function OrganizationSettingsPage() {
       signal,
     ),
     enabled: Boolean(tenantId),
+  })
+  const notificationHealth = useQuery({
+    queryKey: ['notification-delivery-health', tenantId],
+    queryFn: ({ signal }) => workspace.api.get<NotificationDeliveryHealth>('/api/admin/notifications/health', signal),
+    enabled: Boolean(tenantId && organization.data?.isTenantAdministrator),
+    refetchInterval: 60_000,
   })
   useEffect(() => {
     if (organization.data) setName(organization.data.tenantName)
@@ -144,6 +150,14 @@ export function OrganizationSettingsPage() {
           </section>
         </div>
 
+        {data.isTenantAdministrator && <NotificationHealthPanel
+          health={notificationHealth.data}
+          loading={notificationHealth.isLoading}
+          error={notificationHealth.error?.message}
+          refreshing={notificationHealth.isFetching}
+          onRefresh={() => void notificationHealth.refetch()}
+        />}
+
         {data.isTenantOwner && <section className="admin-panel organization-danger-panel">
           <div>
             <h2>Close organization</h2>
@@ -166,6 +180,59 @@ export function OrganizationSettingsPage() {
       onConfirm={value => close.mutate(value)}
     />}
   </AppShell>
+}
+
+function NotificationHealthPanel({ health, loading, error, refreshing, onRefresh }: {
+  health?: NotificationDeliveryHealth
+  loading: boolean
+  error?: string
+  refreshing: boolean
+  onRefresh: () => void
+}) {
+  const pending = health ? health.queuedEmails + health.processingEmails + health.retryScheduledEmails : 0
+  const oldestPendingMinutes = health?.oldestPendingEmailAt
+    ? Math.max(0, Math.floor((Date.now() - new Date(health.oldestPendingEmailAt).getTime()) / 60_000))
+    : 0
+  const state = !health || health.deadLetteredEmails > 0
+    ? 'Needs attention'
+    : oldestPendingMinutes >= 15
+      ? 'Delayed'
+      : 'Healthy'
+
+  return <section className="admin-panel notification-health-panel">
+    <div className="admin-panel__header">
+      <div><h2>Notification delivery</h2><p>Aggregate delivery health for this organization. Message content and recipients are never shown here.</p></div>
+      <div className={`notification-health-state is-${state.toLowerCase().replace(' ', '-')}`}>
+        {state === 'Healthy' ? <Activity size={14} /> : <CircleAlert size={14} />}{state}
+      </div>
+      <button className="button" onClick={onRefresh} disabled={refreshing}><RefreshCw size={14} className={refreshing ? 'spin' : ''} />Refresh</button>
+    </div>
+    {loading && <div className="admin-loading"><LoaderCircle className="spin" size={18} />Loading notification health...</div>}
+    {error && <div className="inline-error">{error}</div>}
+    {health && <>
+      <div className="notification-health-metrics">
+        <NotificationHealthMetric icon={Bell} label="Created in 24 hours" value={health.generatedLast24Hours} detail={`${health.unreadInApp} unread`} />
+        <NotificationHealthMetric icon={Clock3} label="Needs action" value={health.actionRequiredInApp} detail="Open in notification center" />
+        <NotificationHealthMetric icon={MailCheck} label="Email delivered in 24 hours" value={health.deliveredLast24Hours} detail={`${pending} currently pending`} />
+        <NotificationHealthMetric icon={CircleAlert} label="Email delivery failures" value={health.deadLetteredEmails} detail={health.lastFailureCode || 'No failures'} warning={health.deadLetteredEmails > 0} />
+      </div>
+      <dl className="notification-health-details">
+        <div><dt>Oldest pending email</dt><dd>{health.oldestPendingEmailAt ? `${oldestPendingMinutes} min ago` : 'None'}</dd></div>
+        <div><dt>Last email delivered</dt><dd>{formatDateTime(health.lastDeliveredEmailAt)}</dd></div>
+        <div><dt>Last email failure</dt><dd>{formatDateTime(health.lastFailedEmailAt)}</dd></div>
+      </dl>
+    </>}
+  </section>
+}
+
+function NotificationHealthMetric({ icon: Icon, label, value, detail, warning = false }: {
+  icon: typeof Bell
+  label: string
+  value: number
+  detail: string
+  warning?: boolean
+}) {
+  return <div className={warning ? 'is-warning' : ''}><span><Icon size={17} /></span><p><small>{label}</small><strong>{value.toLocaleString()}</strong><em>{detail}</em></p></div>
 }
 
 function OrganizationMetric({ icon: Icon, label, value }: {
@@ -194,7 +261,7 @@ function CloseOrganizationDialog({ open, organizationName, saving, error, onOpen
     <Dialog.Overlay className="dialog-overlay" />
     <Dialog.Content className="dialog confirm-dialog">
       <div className="dialog__title-row">
-        <div><Dialog.Title>Close organization</Dialog.Title><Dialog.Description>This pauses access immediately. Permanent deletion is scheduled after a 30-day recovery period.</Dialog.Description></div>
+        <div><Dialog.Title>Close organization</Dialog.Title><Dialog.Description className="dialog__description">This pauses access immediately. Permanent deletion is scheduled after a 30-day recovery period.</Dialog.Description></div>
         <Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close>
       </div>
       <div className="organization-close-warning"><Trash2 size={17} /><span><strong>Rooms and documents will become unavailable</strong><small>Billing must already be cancelled. Audit records remain intact during recovery.</small></span></div>
@@ -220,4 +287,8 @@ function canClose(status: SaasOrganizationDetails['subscriptionStatus']) {
 
 function formatDate(value?: string) {
   return value ? new Date(value).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : 'Not scheduled'
+}
+
+function formatDateTime(value?: string) {
+  return value ? new Date(value).toLocaleString(undefined, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : 'None'
 }

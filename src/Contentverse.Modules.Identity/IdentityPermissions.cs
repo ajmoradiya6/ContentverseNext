@@ -16,4 +16,9 @@ public static class IdentityPermissions
     public static bool CanManageDocuments(this ApplicationUser user) =>
         user.Permissions.Contains(DocumentsManage) ||
         user.Roles.Contains("DocumentManager");
+
+    public static bool CanViewDocuments(this ApplicationUser user) =>
+        user.Permissions.Contains(DocumentsView) ||
+        user.CanManageDocuments() ||
+        user.CanAdministerTenant();
 }

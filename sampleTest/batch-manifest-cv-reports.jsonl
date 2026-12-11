@@ -1,0 +1,3 @@
+{"recordType":"batch","schemaVersion":"1.0","batchId":"CV-REPORT-JSONL-SAMPLE-001"}
+{"recordType":"document","externalId":"report-jsonl-98012521","documentName":"Report 98012521 JSONL","documentType":"CVReport","indexFields":{"reportName":"Streaming manifest report one","reportNumber":"98012521"},"files":["03-sidecar-cv-report/Report-98012521/000001.pdf"]}
+{"recordType":"document","externalId":"report-jsonl-98012522","documentName":"Report 98012522 JSONL","documentType":"CVReport","indexFields":{"reportName":"Streaming manifest report two","reportNumber":"98012522"},"files":["03-sidecar-cv-report/Report-98012522-XML/000001.pdf"]}

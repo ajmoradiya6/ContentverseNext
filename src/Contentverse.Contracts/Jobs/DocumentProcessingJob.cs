@@ -8,4 +8,15 @@ public sealed record DocumentProcessingJob(
     string SourceObjectKey,
     string? TargetObjectKey,
     IReadOnlyDictionary<string, string> Metadata,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    int Priority = 100,
+    int Attempt = 0,
+    Guid? LeaseId = null);
+
+public sealed record DocumentProcessingWriteClaim(
+    Guid JobId,
+    Guid LeaseId,
+    int Attempt,
+    string JobType,
+    string MetadataKey,
+    string MetadataValue);

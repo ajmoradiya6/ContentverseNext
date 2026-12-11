@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Contentverse.Modules.DocumentTypes\Contentverse.Modules.DocumentTypes.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Workflows\Contentverse.Modules.Workflows.csproj" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

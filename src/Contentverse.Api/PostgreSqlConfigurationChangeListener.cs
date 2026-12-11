@@ -21,7 +21,8 @@ internal sealed class PostgreSqlConfigurationChangeListener(
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "Configuration change listener disconnected; reconnecting.");
+                logger.LogError("Configuration change listener disconnected with {ErrorType}; reconnecting.",
+                    exception.GetType().Name);
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
         }

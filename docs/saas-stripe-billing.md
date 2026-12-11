@@ -49,6 +49,9 @@ Copy the `whsec_...` value printed by `stripe listen` into
 The success redirect does not grant seats. The
 `customer.subscription.created` or `customer.subscription.updated` webhook is
 what updates capacity. Replayed webhook event IDs are ignored.
+The webhook accepts at most 1 MiB of UTF-8 payload. The hosting request limit and
+streaming application reader both enforce that ceiling before Stripe signature
+verification or JSON parsing, including for chunked requests.
 
 ## Production requirements
 

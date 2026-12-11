@@ -37,11 +37,11 @@ Workers own heavy or isolated processing:
 | `Contentverse.Contracts` | Shared contracts for jobs and service capabilities |
 | `Contentverse.Platform` | Shared platform primitives |
 | `Contentverse.Modules.*` | Core domain modules |
-| `Contentverse.Worker.Document` | normalization, thumbnails, previews |
-| `Contentverse.Worker.Pdf` | PDF render, split, merge |
-| `Contentverse.Worker.Office` | Word/Excel/PowerPoint conversion/editing support |
-| `Contentverse.Worker.TextExtraction` | text extraction, OCR, indexing payloads |
-| `Contentverse.Worker.BatchScanning` | scanning and batch import |
+| `Contentverse.Worker.Document` | durable encrypted thumbnail generation; normalization and broader previews remain planned |
+| `Contentverse.Worker.Pdf` | reserved generic PDF render/split/merge boundary; the generic processor adapter is not yet configured |
+| `Contentverse.Worker.Office` | reserved generic Word/Excel/PowerPoint conversion boundary; the generic processor adapter is not yet configured |
+| `Contentverse.Worker.TextExtraction` | reserved generic extraction/OCR/indexing boundary; the generic processor adapter is not yet configured |
+| `Contentverse.Worker.BatchScanning` | durable scanning/batch import, capture AI, semantic indexing, and document question-answer processing |
 | `Contentverse.Worker.Notification` | durable email delivery, retry, and dead-letter processing |
 
 ## Contentverse Features To Preserve
@@ -88,7 +88,19 @@ Workers share:
 - `IWorkerCapabilityProvider`
 - `IDocumentJobProcessor`
 
-The current processors are placeholders. Real queue integration and processors will be added after PostgreSQL repositories and storage abstractions are in place.
+The PostgreSQL queue is durable and lease-owned. Document thumbnailing, batch
+scanning, capture AI, semantic indexing, question answering, and Workflow evidence
+scanning/analysis have concrete processors. The Workflow evidence path invokes a
+provider-neutral analyzer and fails closed to human review when no analyzer is
+configured. The generic PDF, Office, and text-extraction service projects retain
+explicit `ProcessorNotConfigured` adapters until their separate conversion
+providers are selected; no production source currently enqueues those reserved
+job types.
+
+Processors that write business state must carry their current tenant-scoped claim
+through every durable side effect. Long-running processors renew that claim, and
+completion, retry, dead-letter, output publication, and Activity records reject a
+stale or expired owner.
 
 ## Rules
 

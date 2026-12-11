@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useAuth } from '../auth/auth-context'
@@ -22,15 +22,27 @@ function readSelection(storageKey: string): WorkspaceSelection | null {
   }
 }
 
+function selectionFromUrl(fallback: WorkspaceSelection | null): WorkspaceSelection | null {
+  const params = new URLSearchParams(window.location.search)
+  const tenantId = params.get('tenantId') || fallback?.tenantId
+  if (!tenantId) return fallback
+  return {
+    tenantId,
+    tenantName: params.get('tenantName') || fallback?.tenantName || tenantId,
+    roomId: params.get('roomId') || fallback?.roomId,
+  }
+}
+
 export function WorkspaceProvider({ config, children }: { config: RuntimeConfig; children: ReactNode }) {
   const auth = useAuth()
   const storageKey = getStorageKey(config.deploymentMode)
   const [selection, setSelectionState] = useState<WorkspaceSelection | null>(() => {
     const scoped = readSelection(storageKey)
-    if (scoped) return scoped
-    return config.deploymentMode === 'OnPremises'
+    if (scoped) return selectionFromUrl(scoped)
+    const fallback = config.deploymentMode === 'OnPremises'
       ? readSelection(legacyStorageKey)
       : null
+    return selectionFromUrl(fallback)
   })
 
   useEffect(() => {
@@ -51,11 +63,16 @@ export function WorkspaceProvider({ config, children }: { config: RuntimeConfig;
     window.localStorage.removeItem(legacyStorageKey)
   }, [selection, storageKey])
 
+  const selectionRef = useRef(selection)
+  const accessTokenRef = useRef(auth.accessToken)
+  selectionRef.current = selection
+  accessTokenRef.current = auth.accessToken
+
   const api = useMemo(() => new ApiClient(
     config,
-    () => selection,
-    () => auth.accessToken,
-  ), [auth.accessToken, config, selection])
+    () => selectionRef.current,
+    () => accessTokenRef.current,
+  ), [config])
 
   const query = useQuery({
     queryKey: ['workspace-bootstrap', config.deploymentMode, selection?.tenantId],

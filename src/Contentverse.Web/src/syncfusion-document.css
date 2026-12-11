@@ -1,0 +1,62 @@
+@import '@syncfusion/ej2-react-documenteditor/styles/tailwind3.css';
+
+.syncfusion-office-viewer {
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+  background: var(--surface, #fff);
+}
+
+.syncfusion-office-viewer > .e-control,
+.syncfusion-office-viewer .e-de-ctn {
+  height: 100% !important;
+  width: 100% !important;
+}
+
+.syncfusion-office-viewer--document .e-de-ctn {
+  border: 0;
+}
+
+/* Bound the entire properties pane above the status bar. Keep Syncfusion's
+   tab layout intact and scroll the outer pane, not nested percentage heights. */
+.syncfusion-office-viewer--document :is(.e-de-tool-ctnr-properties-pane, .e-de-ctnr-properties-pane) {
+  min-height: 0;
+}
+.syncfusion-office-viewer--document :is(.e-de-pane, .e-de-pane-rtl) {
+  flex: 0 0 320px;
+  width: 320px;
+  min-width: 320px;
+  height: 100%;
+  max-height: 100%;
+  min-height: 0;
+  box-sizing: border-box;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-width: auto;
+  scrollbar-color: #9999a5 var(--bg-subtle);
+  border-bottom: 1px solid var(--border-strong);
+  padding-bottom: 12px;
+}
+.syncfusion-office-viewer--document :is(.e-de-pane, .e-de-pane-rtl) .e-de-prop-pane {
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  box-sizing: border-box;
+}
+/* The vendor assigns pixel heights to these inner panels during resize.
+   Let their contents determine height so every control reaches the outer scroll area. */
+.syncfusion-office-viewer--document :is(.e-de-pane, .e-de-pane-rtl) .e-de-scrollbar-hide {
+  height: auto !important;
+  max-height: none;
+  overflow: visible !important;
+}
+.syncfusion-office-viewer--document :is(.e-de-pane, .e-de-pane-rtl)::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+.syncfusion-office-viewer--document :is(.e-de-pane, .e-de-pane-rtl)::-webkit-scrollbar-thumb {
+  background: #9999a5;
+  border: 3px solid var(--bg-subtle);
+  border-radius: 8px;
+}

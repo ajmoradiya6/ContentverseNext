@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup><TargetFramework>net9.0</TargetFramework><UserSecretsId>c69cedbe-7e4c-4ea5-80c0-c52b41e865da</UserSecretsId></PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Syncfusion.Pdf.Net.Core" Version="34.1.33" />
+    <PackageReference Include="Syncfusion.Pdf.Imaging.Net.Core" Version="34.1.33" />
+    <PackageReference Include="Syncfusion.DocIORenderer.Net.Core" Version="34.1.33" />
+    <PackageReference Include="Syncfusion.XlsIORenderer.Net.Core" Version="34.1.33" />
+    <PackageReference Include="MsgReader" Version="6.1.0" />
+  </ItemGroup>
+  <ItemGroup><Content Include="samples/sample-scan.tiff;samples/sample-image.jpg;samples/sample-multipage.tiff;samples/sample-chart.png" CopyToOutputDirectory="PreserveNewest" /></ItemGroup>
+</Project>

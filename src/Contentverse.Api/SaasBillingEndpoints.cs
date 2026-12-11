@@ -4,12 +4,15 @@ using Contentverse.Modules.Identity;
 using Contentverse.Modules.Licensing;
 using Contentverse.Modules.Tenancy;
 using Contentverse.Platform.Time;
+using Microsoft.AspNetCore.Mvc;
 using Stripe;
 
 namespace Contentverse.Api;
 
 internal static class SaasBillingEndpoints
 {
+    private const int MaximumWebhookBytes = 1_048_576;
+
     public static void MapSaasBillingEndpoints(
         this WebApplication app,
         IConfiguration configuration)
@@ -326,8 +329,11 @@ internal static class SaasBillingEndpoints
             ISystemClock clock,
             CancellationToken ct) =>
         {
-            using var reader = new StreamReader(request.Body);
-            var payload = await reader.ReadToEndAsync(ct);
+            var payload = await BoundedRequestBodyReader.ReadUtf8Async(request, MaximumWebhookBytes, ct);
+            if (payload is null)
+                return Results.StatusCode(StatusCodes.Status413PayloadTooLarge);
+            if (payload.Length == 0)
+                return Results.BadRequest(new { error = "StripePayloadMissing" });
             if (!request.Headers.TryGetValue("Stripe-Signature", out var signature))
             {
                 return Results.BadRequest(new { error = "StripeSignatureMissing" });
@@ -363,7 +369,7 @@ internal static class SaasBillingEndpoints
                     ct);
             }
             return Results.Ok(new { received = true, processed });
-        });
+        }).WithMetadata(new RequestSizeLimitAttribute(MaximumWebhookBytes));
     }
 
     private static IResult? ValidateSeatIncrease(

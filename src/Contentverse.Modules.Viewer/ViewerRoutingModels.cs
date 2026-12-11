@@ -1,6 +1,6 @@
 namespace Contentverse.Modules.Viewer;
 
-public enum ViewerProvider { Leadtools, Syncfusion }
+public enum ViewerProvider { Leadtools, Syncfusion, Browser, Specialized }
 public enum ViewerOperation { View, Annotate, Redact, UnlockRedaction, Split, Merge, Print, Export, Compare, Sign }
 
 public sealed record ViewerRoutingRequest(
@@ -15,7 +15,13 @@ public sealed record ViewerRoutingRequest(
     string FileExtension,
     ViewerOperation Operation,
     string RequestedBy,
-    DateTimeOffset RequestedAt);
+    DateTimeOffset RequestedAt,
+    long SizeBytes = 0,
+    bool CanManageDocuments = false)
+{
+    // Pending files have no persisted artifact yet; still apply the same routing policy.
+    public bool IsTransient { get; init; }
+}
 
 public sealed record ViewerRoutingDecision(
     Guid DecisionId,

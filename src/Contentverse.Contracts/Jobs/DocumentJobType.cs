@@ -12,5 +12,8 @@ public enum DocumentJobType
     ExtractText,
     RunOcr,
     BatchScanImport,
+    CaptureAiInference,
+    BuildDocumentSemanticIndex,
+    DocumentQuestionAnswer,
     IndexDocument
 }

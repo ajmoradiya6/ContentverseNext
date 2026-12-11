@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/en-us/json-schemas/teams/v1.21/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.21",
+  "version": "1.0.0",
+  "id": "{{TEAMS_APP_ID}}",
+  "developer": {
+    "name": "Computhink",
+    "websiteUrl": "https://{{CONTENTVERSE_HOST}}",
+    "privacyUrl": "https://{{CONTENTVERSE_HOST}}/privacy",
+    "termsOfUseUrl": "https://{{CONTENTVERSE_HOST}}/terms"
+  },
+  "name": { "short": "Contentverse Next", "full": "Contentverse Next Document Management" },
+  "description": {
+    "short": "Governed documents and workflow tasks in Microsoft Teams.",
+    "full": "Open Contentverse Next documents, search, and assigned workflow tasks from Microsoft Teams while preserving Contentverse authorization and governance."
+  },
+  "icons": { "outline": "outline.png", "color": "color.png" },
+  "accentColor": "#6750E8",
+  "staticTabs": [
+    { "entityId": "contentverse-documents", "name": "Documents", "contentUrl": "https://{{CONTENTVERSE_HOST}}/documents", "websiteUrl": "https://{{CONTENTVERSE_HOST}}/documents", "scopes": ["personal"] },
+    { "entityId": "contentverse-tasks", "name": "My Tasks", "contentUrl": "https://{{CONTENTVERSE_HOST}}/tasks", "websiteUrl": "https://{{CONTENTVERSE_HOST}}/tasks", "scopes": ["personal"] }
+  ],
+  "validDomains": ["{{CONTENTVERSE_HOST}}"],
+  "webApplicationInfo": {
+    "id": "{{ENTRA_CLIENT_ID}}",
+    "resource": "api://{{CONTENTVERSE_HOST}}/{{ENTRA_CLIENT_ID}}"
+  },
+  "authorization": {
+    "permissions": { "resourceSpecific": [] }
+  }
+}

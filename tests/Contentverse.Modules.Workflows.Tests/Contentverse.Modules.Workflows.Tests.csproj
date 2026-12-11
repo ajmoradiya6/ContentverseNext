@@ -1,0 +1,78 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.2" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
+    <PackageReference Include="xunit" Version="2.9.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <Using Include="Xunit" />
+    <None Include="..\..\database\migrations\0131_unified_document_workflow_foundation_postgresql.sql"
+          Link="0131_unified_document_workflow_foundation_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0132_workflow_integration_callbacks_postgresql.sql"
+          Link="0132_workflow_integration_callbacks_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0133_workflow_supporting_file_links_postgresql.sql"
+          Link="0133_workflow_supporting_file_links_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0134_workflow_generation_artifact_version_postgresql.sql"
+          Link="0134_workflow_generation_artifact_version_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0135_workflow_evidence_processing_retry_bounds_postgresql.sql"
+          Link="0135_workflow_evidence_processing_retry_bounds_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0136_workflow_pilot_metrics_indexes_postgresql.sql"
+          Link="0136_workflow_pilot_metrics_indexes_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0137_workflow_external_information_submissions_postgresql.sql"
+          Link="0137_workflow_external_information_submissions_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0138_workflow_participant_contact_history_postgresql.sql"
+          Link="0138_workflow_participant_contact_history_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0142_workflow_integration_lease_expiry_postgresql.sql"
+          Link="0142_workflow_integration_lease_expiry_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0143_workflow_evidence_lease_expiry_postgresql.sql"
+          Link="0143_workflow_evidence_lease_expiry_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0144_workflow_generation_lease_expiry_postgresql.sql"
+          Link="0144_workflow_generation_lease_expiry_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0145_workflow_projection_lease_expiry_postgresql.sql"
+          Link="0145_workflow_projection_lease_expiry_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0146_notification_delivery_lease_expiry_postgresql.sql"
+          Link="0146_notification_delivery_lease_expiry_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0147_workflow_runtime_lease_expiry_postgresql.sql"
+          Link="0147_workflow_runtime_lease_expiry_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0148_external_signature_lease_identity_postgresql.sql"
+          Link="0148_external_signature_lease_identity_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\database\migrations\0149_document_processing_lease_identity_postgresql.sql"
+          Link="0149_document_processing_lease_identity_postgresql.sql"
+          CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Contentverse.Modules.Workflows\Contentverse.Modules.Workflows.csproj" />
+    <ProjectReference Include="..\..\src\Contentverse.Modules.Repository\Contentverse.Modules.Repository.csproj" />
+    <ProjectReference Include="..\..\src\Contentverse.Infrastructure.PostgreSql\Contentverse.Infrastructure.PostgreSql.csproj" />
+    <Reference Include="Npgsql">
+      <HintPath>$(NuGetPackageRoot)npgsql\9.0.3\lib\net8.0\Npgsql.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions">
+      <HintPath>$(NuGetPackageRoot)microsoft.extensions.logging.abstractions\8.0.2\lib\net8.0\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+      <Private>true</Private>
+    </Reference>
+  </ItemGroup>
+</Project>

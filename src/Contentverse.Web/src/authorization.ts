@@ -15,6 +15,11 @@ export function canViewAdministration(user?: ApplicationUser): boolean {
     || Boolean(user?.permissions?.includes('licensing.manage'))
 }
 
+export function canViewForms(user?: ApplicationUser): boolean {
+  return isTenantAdministrator(user)
+    || Boolean(user?.permissions?.some(permission => permission === 'forms.view' || permission === 'forms.manage'))
+}
+
 export function withoutTenantAdministratorAccess(user: ApplicationUser): ApplicationUser {
   return {
     ...user,

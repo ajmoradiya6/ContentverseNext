@@ -197,6 +197,11 @@ public interface ISaasAdministrationRepository
         string tenantId,
         CancellationToken cancellationToken = default);
 
+    ValueTask<IReadOnlyList<SaasMemberRecord>> ListMembersWithPermissionAsync(
+        string tenantId,
+        string permissionCode,
+        CancellationToken cancellationToken = default);
+
     ValueTask<IReadOnlyList<SaasInvitationRecord>> ListInvitationsAsync(
         string tenantId,
         DateTimeOffset at,

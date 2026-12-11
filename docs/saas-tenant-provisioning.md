@@ -49,7 +49,7 @@ dotnet run --project tools\provisioning\Contentverse.SaasProvisioner `
   --owner-email owner@example.com `
   --owner-name "Customer Owner" `
   --seats 15 `
-  --keycloak-authority http://localhost:8080/realms/contentverse `
+  --keycloak-authority http://localhost:8180/realms/contentverse `
   --keycloak-client-id contentverse-web
 ```
 
@@ -62,7 +62,7 @@ dotnet run --project tools\provisioning\Contentverse.SaasProvisioner `
 
 ```powershell
 $env:CONTENTVERSE_DB_CONNECTION = "Host=localhost;Port=5432;Database=contentverse;Username=contentverse;Password=contentverse_dev_password"
-$env:CONTENTVERSE_KEYCLOAK_AUTHORITY = "http://localhost:8080/realms/contentverse"
+$env:CONTENTVERSE_KEYCLOAK_AUTHORITY = "http://localhost:8180/realms/contentverse"
 $env:CONTENTVERSE_KEYCLOAK_CLIENT_ID = "contentverse-web"
 
 dotnet run --project tools\provisioning\Contentverse.SaasProvisioner `

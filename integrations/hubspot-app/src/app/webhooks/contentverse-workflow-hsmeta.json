@@ -1,0 +1,18 @@
+{
+  "uid": "contentverse_workflow_webhooks",
+  "type": "webhooks",
+  "config": {
+    "settings": {
+      "targetUrl": "https://contentverse.example.com/api/integrations/hubspot/webhook",
+      "maxConcurrentRequests": 10
+    },
+    "subscriptions": {
+      "crmObjects": [],
+      "legacyCrmObjects": [
+        { "subscriptionType": "deal.propertyChange", "propertyName": "dealstage", "active": true },
+        { "subscriptionType": "ticket.propertyChange", "propertyName": "hs_pipeline_stage", "active": true }
+      ],
+      "hubEvents": []
+    }
+  }
+}

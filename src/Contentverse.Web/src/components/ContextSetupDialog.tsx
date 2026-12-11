@@ -28,7 +28,7 @@ export function ContextSetupDialog() {
           <Brand />
           <div className="dialog__heading">
             <Dialog.Title>Connect your workspace</Dialog.Title>
-            <Dialog.Description id="workspace-description">
+            <Dialog.Description className="dialog__description" id="workspace-description">
               Enter the tenant context supplied for this deployment.
             </Dialog.Description>
           </div>

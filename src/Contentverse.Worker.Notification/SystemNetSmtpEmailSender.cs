@@ -46,9 +46,9 @@ public sealed class SystemNetSmtpEmailSender : IEmailSender
         {
             return EmailDeliveryResult.Permanent("InvalidEmailAddress", "An email address is invalid.");
         }
-        catch (InvalidOperationException exception)
+        catch (InvalidOperationException)
         {
-            return EmailDeliveryResult.Permanent("SmtpConfigurationInvalid", exception.Message);
+            return EmailDeliveryResult.Permanent("SmtpConfigurationInvalid", "SMTP configuration is invalid.");
         }
     }
 }

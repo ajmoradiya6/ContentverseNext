@@ -9,6 +9,9 @@ public sealed class BatchScanningWorkerCapabilityProvider : IWorkerCapabilityPro
         ServiceName: "Contentverse.Worker.BatchScanning",
         SupportedJobTypes: new HashSet<DocumentJobType>
         {
-            DocumentJobType.BatchScanImport
+            DocumentJobType.BatchScanImport,
+            DocumentJobType.CaptureAiInference,
+            DocumentJobType.BuildDocumentSemanticIndex,
+            DocumentJobType.DocumentQuestionAnswer
         });
 }

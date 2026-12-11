@@ -3,7 +3,7 @@
   "deploymentMode": "Saas",
   "oidc": {
     "enabled": true,
-    "authority": "http://localhost:8080/realms/contentverse",
+    "authority": "http://localhost:8180/realms/contentverse",
     "clientId": "contentverse-web",
     "scope": "openid profile email",
     "redirectUri": "http://localhost:5173/auth/callback",

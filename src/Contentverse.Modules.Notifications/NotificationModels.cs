@@ -34,7 +34,8 @@ public sealed record EmailNotificationJob(
     EmailNotificationStatus Status,
     int Attempts,
     int MaxAttempts,
-    DateTimeOffset CreatedAt);
+    DateTimeOffset CreatedAt,
+    DateTimeOffset LeaseExpiresAt);
 
 public sealed record EmailNotificationReceipt(
     Guid NotificationId,
@@ -45,6 +46,20 @@ public sealed record EmailNotificationReceipt(
     string? LastErrorCode,
     DateTimeOffset CreatedAt,
     DateTimeOffset? SentAt);
+
+public sealed record NotificationDeliveryHealth(
+    int GeneratedLast24Hours,
+    int UnreadInApp,
+    int ActionRequiredInApp,
+    int QueuedEmails,
+    int ProcessingEmails,
+    int RetryScheduledEmails,
+    int DeadLetteredEmails,
+    int DeliveredLast24Hours,
+    DateTimeOffset? OldestPendingEmailAt,
+    DateTimeOffset? LastDeliveredEmailAt,
+    DateTimeOffset? LastFailedEmailAt,
+    string? LastFailureCode);
 
 public sealed record EmailDeliveryRequest(
     Guid NotificationId,
@@ -70,3 +85,24 @@ public sealed record EmailDeliveryResult(bool Succeeded, bool IsTransient, strin
     public static EmailDeliveryResult Transient(string code, string message) => new(false, true, code, message);
     public static EmailDeliveryResult Permanent(string code, string message) => new(false, false, code, message);
 }
+
+public sealed record QueueSmsNotificationCommand(
+    Guid NotificationId, string TenantId, Guid? RoomId, string RequestedByUserId,
+    string IdempotencyKey, string? CorrelationId, string To, string Body,
+    int MaxAttempts, DateTimeOffset CreatedAt);
+
+public sealed record SmsNotificationJob(
+    Guid NotificationId, string TenantId, Guid? RoomId, string RequestedByUserId,
+    string? CorrelationId, string To, string Body, int Attempts, int MaxAttempts,
+    DateTimeOffset CreatedAt, DateTimeOffset LeaseExpiresAt);
+
+public sealed record SmsDeliveryResult(
+    bool Succeeded, bool IsTransient, string? ProviderMessageId,
+    string? ErrorCode, string? ErrorMessage)
+{
+    public static SmsDeliveryResult Success(string? providerMessageId) => new(true, false, providerMessageId, null, null);
+    public static SmsDeliveryResult Transient(string code, string message) => new(false, true, null, code, message);
+    public static SmsDeliveryResult Permanent(string code, string message) => new(false, false, null, code, message);
+}
+
+public sealed record SmsDeliveryRequest(Guid NotificationId, string TenantId, string To, string Body);

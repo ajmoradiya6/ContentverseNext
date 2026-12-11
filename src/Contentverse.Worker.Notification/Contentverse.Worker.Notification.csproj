@@ -8,6 +8,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Contentverse.Worker.Common\Contentverse.Worker.Common.csproj" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.9" />
   </ItemGroup>
 
@@ -15,6 +16,7 @@
     <ProjectReference Include="..\Contentverse.Modules.Notifications\Contentverse.Modules.Notifications.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Configuration\Contentverse.Modules.Configuration.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Audit\Contentverse.Modules.Audit.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Marketplace\Contentverse.Modules.Marketplace.csproj" />
     <ProjectReference Include="..\Contentverse.Infrastructure.PostgreSql\Contentverse.Infrastructure.PostgreSql.csproj" />
   </ItemGroup>
 </Project>

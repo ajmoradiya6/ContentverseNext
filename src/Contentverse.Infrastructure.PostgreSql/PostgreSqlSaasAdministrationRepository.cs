@@ -1,6 +1,7 @@
 using System.Security.Cryptography;
 using System.Text;
 using Contentverse.Modules.Licensing;
+using Contentverse.Modules.Notifications;
 using Npgsql;
 using NpgsqlTypes;
 
@@ -195,6 +196,46 @@ public sealed class PostgreSqlSaasAdministrationRepository(NpgsqlDataSource data
             values.Add(ReadMember(reader));
         }
         return values;
+    }
+
+    public async ValueTask<IReadOnlyList<SaasMemberRecord>> ListMembersWithPermissionAsync(
+        string tenantId,
+        string permissionCode,
+        CancellationToken cancellationToken = default)
+    {
+        if (string.IsNullOrWhiteSpace(permissionCode))
+            throw new ArgumentException("Permission code is required.", nameof(permissionCode));
+
+        const string sql = """
+            SELECT DISTINCT membership.user_id
+            FROM saas_memberships membership
+            JOIN saas_subscriptions subscription
+              ON subscription.tenant_id = membership.tenant_id
+            LEFT JOIN saas_access_roles role
+              ON role.tenant_id = membership.tenant_id
+             AND role.role_code = membership.content_role
+             AND subscription.status IN ('Active', 'Trialing', 'PastDue')
+            JOIN access_profile_permissions profile_permission
+              ON (membership.is_tenant_administrator
+                  AND profile_permission.access_profile_id = subscription.administrator_profile_id)
+               OR profile_permission.access_profile_id = role.access_profile_id
+            JOIN permissions permission
+              ON permission.permission_code = profile_permission.permission_code
+             AND permission.is_active
+            WHERE membership.tenant_id = @tenant_id
+              AND membership.status = 'Active'
+              AND profile_permission.permission_code = @permission_code
+            """;
+        await using var command = dataSource.CreateCommand(sql);
+        command.Parameters.AddWithValue("tenant_id", tenantId);
+        command.Parameters.AddWithValue("permission_code", permissionCode.Trim());
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        var eligibleUserIds = new HashSet<Guid>();
+        while (await reader.ReadAsync(cancellationToken)) eligibleUserIds.Add(reader.GetGuid(0));
+
+        if (eligibleUserIds.Count == 0) return [];
+        var members = await ListMembersAsync(tenantId, cancellationToken);
+        return members.Where(member => eligibleUserIds.Contains(member.UserId)).ToArray();
     }
 
     public async ValueTask<IReadOnlyList<SaasInvitationRecord>> ListInvitationsAsync(
@@ -537,6 +578,9 @@ public sealed class PostgreSqlSaasAdministrationRepository(NpgsqlDataSource data
         var current = await LockMembershipAsync(
             connection, transaction, value.TenantId, value.UserId, cancellationToken)
             ?? throw new KeyNotFoundException("SaaS member was not found.");
+        var currentMember = await ReadMemberAsync(
+            connection, transaction, value.TenantId, value.UserId, cancellationToken)
+            ?? throw new KeyNotFoundException("SaaS member was not found.");
         if (current.Version != value.ExpectedVersion)
         {
             throw new AccessAdministrationConcurrencyException(
@@ -606,8 +650,54 @@ public sealed class PostgreSqlSaasAdministrationRepository(NpgsqlDataSource data
         var saved = await ReadMemberAsync(
             connection, transaction, value.TenantId, value.UserId, cancellationToken)
             ?? throw new InvalidOperationException("SaaS membership could not be read after update.");
+        if (saved.Status is SaasMembershipStatus.Active && AccessChanged(currentMember, saved))
+        {
+            await PostgreSqlUserNotificationPublisher.PublishAsync(
+                connection, transaction, new(
+                    value.TenantId,
+                    value.UserId.ToString(),
+                    null,
+                    "WorkspaceAccessChanged",
+                    "SaasMembership",
+                    value.UserId.ToString(),
+                    UserNotificationSeverity.Attention,
+                    "Your workspace access changed",
+                    AccessChangeMessage(currentMember, saved),
+                    "/documents",
+                    false,
+                    $"WorkspaceAccessChanged:{value.UserId}:{saved.Version}",
+                    value.UpdatedByUserId.ToString(),
+                    new Dictionary<string, string>
+                    {
+                        ["contentRole"] = saved.ContentRole?.ToString() ?? "None",
+                        ["roomAccessScope"] = saved.RoomAccessScope.ToString(),
+                        ["status"] = saved.Status.ToString()
+                    }), cancellationToken);
+        }
         await transaction.CommitAsync(cancellationToken);
         return saved;
+    }
+
+    private static bool AccessChanged(SaasMemberRecord before, SaasMemberRecord after) =>
+        before.ContentRole != after.ContentRole
+        || before.IsTenantAdministrator != after.IsTenantAdministrator
+        || before.RoomAccessScope != after.RoomAccessScope
+        || before.Status != after.Status
+        || !before.Rooms.Select(room => room.RoomId).ToHashSet()
+            .SetEquals(after.Rooms.Select(room => room.RoomId));
+
+    private static string AccessChangeMessage(SaasMemberRecord before, SaasMemberRecord after)
+    {
+        if (before.Status is not SaasMembershipStatus.Active)
+            return "Your Contentverse access was restored. Open Documents to continue working.";
+        return after.RoomAccessScope switch
+        {
+            SaasRoomAccessScope.AllCurrentAndFuture =>
+                "Your administrator updated your access. You can now work in all rooms.",
+            SaasRoomAccessScope.Selected =>
+                $"Your administrator updated your access. You can now work in {after.Rooms.Count} selected room{(after.Rooms.Count == 1 ? string.Empty : "s")}.",
+            _ => "Your administrator updated your access. You currently have no room access."
+        };
     }
 
     public async ValueTask<IReadOnlySet<Guid>> ListAccessibleRoomIdsAsync(

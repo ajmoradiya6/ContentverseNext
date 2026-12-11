@@ -1,0 +1,11 @@
+{
+  "uid": "contentverse_governed_documents",
+  "type": "card",
+  "config": {
+    "name": "Contentverse governed documents",
+    "description": "Current governed versions and workflow state for this CRM record.",
+    "location": "crm.record.sidebar",
+    "entrypoint": "/app/cards/ContentverseDocuments.jsx",
+    "objectTypes": ["companies", "contacts", "deals", "tickets"]
+  }
+}

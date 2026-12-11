@@ -37,7 +37,8 @@ public sealed class NotificationWorker(
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "Notification worker polling failed.");
+                logger.LogError("Notification worker polling failed with {ErrorType}.",
+                    exception.GetType().Name);
                 await Task.Delay(options.PollInterval, stoppingToken);
             }
         }
@@ -94,18 +95,19 @@ public sealed class NotificationWorker(
                 new EmailDeliveryRequest(job.NotificationId, job.To, job.Cc, job.Bcc, job.Subject, job.Body, job.BodyFormat),
                 cancellationToken);
         }
-        catch (NotSupportedException exception)
+        catch (NotSupportedException)
         {
-            result = EmailDeliveryResult.Permanent("SecretProviderUnsupported", exception.Message);
+            result = EmailDeliveryResult.Permanent("SecretProviderUnsupported", "The configured secret provider is unsupported.");
         }
-        catch (InvalidOperationException exception)
+        catch (InvalidOperationException)
         {
-            result = EmailDeliveryResult.Permanent("NotificationConfigurationInvalid", exception.Message);
+            result = EmailDeliveryResult.Permanent("NotificationConfigurationInvalid", "Email notification configuration is invalid.");
         }
 
         if (result.Succeeded)
         {
-            await queue.MarkSucceededAsync(job.NotificationId, options.WorkerId, cancellationToken);
+            await queue.MarkSucceededAsync(job.TenantId, job.NotificationId, options.WorkerId,
+                job.Attempts, cancellationToken);
             await AppendAuditAsync(job, AuditAction.EmailNotificationSent, true, null, audit, cancellationToken);
             logger.LogInformation("Email notification {NotificationId} sent on attempt {Attempt}.", job.NotificationId, job.Attempts);
             return;
@@ -121,7 +123,8 @@ public sealed class NotificationWorker(
         CancellationToken cancellationToken)
     {
         var retryDelay = TimeSpan.FromSeconds(Math.Min(900, 15 * Math.Pow(2, Math.Max(0, job.Attempts - 1))));
-        var receipt = await queue.MarkFailedAsync(job.NotificationId, options.WorkerId, result, retryDelay, cancellationToken);
+        var receipt = await queue.MarkFailedAsync(job.TenantId, job.NotificationId,
+            options.WorkerId, job.Attempts, result, retryDelay, cancellationToken);
         await AppendAuditAsync(job, AuditAction.EmailNotificationFailed, false, result.ErrorCode, audit, cancellationToken, receipt.Status);
         logger.LogWarning("Email notification {NotificationId} moved to {Status} after attempt {Attempt}. Error code: {ErrorCode}",
             job.NotificationId, receipt.Status, job.Attempts, result.ErrorCode);

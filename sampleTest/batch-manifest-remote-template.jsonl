@@ -1,0 +1,2 @@
+{"recordType":"batch","schemaVersion":"1.0","batchId":"REMOTE-OBJECT-SAMPLE-001"}
+{"recordType":"document","externalId":"remote-report-001","documentName":"Remote report 001","documentType":"CVReport","indexFields":{"reportName":"Remote object report","reportNumber":"REMOTE-001"},"files":[{"path":"remote/reports/report-001.pdf","uri":"https://objects.example.com/contentverse/report-001.pdf?short-lived-signature=replace-me","fileName":"report-001.pdf","mediaType":"application/pdf"}]}

@@ -74,39 +74,41 @@ Reason:
 
 ## ADR-006: Unified Viewer With Capability-Based Provider Routing
 
-Decision: Contentverse presents one product-owned viewer experience while retaining both LEADTOOLS and Syncfusion behind provider adapters.
+Decision (revised): Contentverse presents one product-owned document experience backed by a centralized format registry. Syncfusion is the primary commercial document SDK. Browser-native and explicitly installed specialized handlers cover formats outside Syncfusion.
 
 Provider strengths:
 
-- LEADTOOLS is the default broad-format provider and supplies specialized capabilities such as unlockable redaction and legacy annotation compatibility.
-- Syncfusion is the lightweight provider for browser PDF viewing and supported Office/PDF workflows.
+- Syncfusion supplies PDF viewing plus Word and spreadsheet viewing/editing.
+- Browser handlers supply safe native image, text, and video preview.
+- Specialized adapters may be deployed for scanned images, MSG, DjVu, CAD, or other formats with distinct dependencies.
+- Presentation formats are retained as download-only until an approved editable presentation adapter exists.
 
 Routing rules:
 
 - Users select Contentverse features, not a vendor viewer.
-- A capability router selects the provider using detected file format, requested operation, tenant entitlement, configured provider availability, provider health, and compatibility policy.
-- Normal PDF viewing prefers Syncfusion where supported.
-- Unsupported or legacy formats and LEADTOOLS-only operations route to LEADTOOLS.
-- Selecting a provider is an internal implementation detail. An administrator may force a provider only for diagnostics or documented compatibility exceptions.
-- Automatic fallback is allowed only when it preserves security and document semantics. Security-sensitive operations such as redaction must fail closed rather than silently use a provider with weaker behavior.
+- The application-owned catalog defines file families, handlers, and maximum platform capabilities.
+- Tenant and room policies may restrict those capabilities but cannot create handlers or enable unsupported actions.
+- Routing intersects format support, user permission, paid entitlement, policy, and handler availability.
+- Unknown and unsupported formats remain securely storable, downloadable, and versionable.
+- Security-sensitive operations fail closed when no approved handler exists.
 
 Annotation boundary:
 
 - Contentverse owns a canonical, versioned annotation model.
-- Provider adapters translate between the canonical model, LEADTOOLS XML, and Syncfusion annotation data.
+- Provider adapters translate between the canonical model and SDK-specific annotation data.
 - Provider-only fields are retained as namespaced provider metadata so round trips do not silently lose information.
 - Legacy LEADTOOLS XML remains readable during migration, but new domain and API code must not depend directly on vendor XML types.
 
 Licensing boundary:
 
 - Customer entitlements name product capabilities such as document viewing, annotation, unlockable redaction, Office editing, OCR, comparison, split, print, and export.
-- Customer licenses do not expose LEADTOOLS or Syncfusion as feature names.
+- Customer licenses do not expose SDK/provider names as feature names.
 - Provider SDK license availability is operational configuration and is validated independently from customer entitlements.
 
 Performance and continuity:
 
-- Preserve page, zoom, rotation, selection, document version, and unsaved-state rules when a workflow must transition providers.
-- Prefer backend provider operations over switching the entire visual viewer.
+- Preserve page, zoom, rotation, selection, document version, and unsaved-state rules across document operations.
+- Prefer server-side adapters for conversion, extraction, and format-specific processing while keeping the web shell provider-neutral.
 - Cache generated renditions by immutable source/version and processing profile.
 - Store annotations separately so an annotation save does not rewrite the document binary.
 
@@ -201,3 +203,31 @@ Reason:
 - Server authority prevents a browser or database-only change from switching commercial behavior.
 - Capability-based bootstrap data keeps the web client simple without making it an authorization boundary.
 - Explicit deployment services avoid long-term divergence between SaaS and on-premises implementations.
+
+## ADR-011: Preserve Legacy Business Intent, Modernize The Implementation
+
+Decision: Legacy Contentverse is treated as evidence for proven domain behavior,
+customer workflows, migration requirements, and compatibility—not as the target
+architecture for Contentverse Next.
+
+Rules:
+
+- Inspect the legacy implementation and real data formats before replacing a
+  core capability.
+- Preserve valuable business rules and recognizable user outcomes unless the
+  product owner deliberately changes them.
+- Reassess every migrated capability for current security, tenant isolation,
+  audit, concurrency, accessibility, scalability, and maintainability needs.
+- Replace obsolete implementation techniques with modular, tested,
+  provider-neutral contracts.
+- Keep legacy formats, SDK types, database layouts, and protocols behind
+  compatibility adapters; they must not become new public or domain contracts.
+- Record intentional behavior changes and migration consequences.
+
+Reason:
+
+- Contentverse has accumulated valuable document-management knowledge since
+  1999, but its original technical constraints are not appropriate defaults for
+  a modern SaaS and on-premises product.
+- Preserving intent while modernizing implementation reduces customer
+  disruption without carrying decades of architectural debt into the new code.

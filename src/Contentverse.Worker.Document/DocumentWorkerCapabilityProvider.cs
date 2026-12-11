@@ -9,8 +9,6 @@ public sealed class DocumentWorkerCapabilityProvider : IWorkerCapabilityProvider
         ServiceName: "Contentverse.Worker.Document",
         SupportedJobTypes: new HashSet<DocumentJobType>
         {
-            DocumentJobType.NormalizeDocument,
-            DocumentJobType.GenerateThumbnail,
-            DocumentJobType.RenderPreview
+            DocumentJobType.GenerateThumbnail
         });
 }

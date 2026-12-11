@@ -9,4 +9,6 @@ public sealed record DocumentProcessingResult(
     string? OutputObjectKey,
     string? ErrorCode,
     string? ErrorMessage,
-    DateTimeOffset CompletedAt);
+    DateTimeOffset CompletedAt,
+    Guid? LeaseId = null,
+    int Attempt = 0);

@@ -83,7 +83,7 @@ export function AccessProfileDialog({
         <Dialog.Overlay className="dialog-overlay" />
         <Dialog.Content className="dialog access-dialog">
           <div className="dialog__title-row">
-            <div><Dialog.Title>{profile ? 'Edit access profile' : 'New access profile'}</Dialog.Title><Dialog.Description>Combine licensed permissions with a reusable customer access level.</Dialog.Description></div>
+            <div><Dialog.Title>{profile ? 'Edit access profile' : 'New access profile'}</Dialog.Title><Dialog.Description className="dialog__description">Combine licensed permissions with a reusable customer access level.</Dialog.Description></div>
             <Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close>
           </div>
           <form onSubmit={submit}>

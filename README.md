@@ -25,12 +25,15 @@ Folder map:
 - `docs/cost-effective-stack.md` - low-cost/free technology options for Linux hosting.
 - `docs/identity-model.md` - internal identity model and AD/Entra provider strategy.
 - `docs/access-administration.md` - canonical user provisioning, group/profile mapping, secure bootstrap, and access APIs.
+- `docs/vendor-control-center.md` - vendor-only cross-tenant dashboard, customer monitoring, authorization, health, and privacy boundary.
 - `docs/license-format.md` - unsigned development license now, signed license later.
 - `docs/keycloak-setup.md` - Keycloak local setup and AD/LDAP federation notes.
 - `docs/service-boundaries.md` - core API and worker service split.
 - `docs/postgresql-persistence.md` - DB-backed repositories, audit trail, and job queue.
 - `docs/architecture-decisions.md` - explicit architecture decisions and exit criteria.
+- `docs/implementation-status.md` - completed product slices, modernization principle, and immediate next step.
 - `docs/database-migrator.md` - repeatable PostgreSQL migration runner.
+- `docs/marketplace-solution-packs.md` - tenant-installed, industry-neutral solution-pack architecture and authoring rules.
 - `docs/license-import.md` - import license payloads into DB-backed entitlements.
 - `docs/local-postgresql-test.md` - local DB startup, migration, import, and verification commands.
 - `docs/centralized-configuration.md` - deployment, room, configuration, SMTP, secret-reference, caching, and API model.
@@ -38,8 +41,14 @@ Folder map:
 - `docs/user-preferences.md` - canonical users, preference inheritance, API, validation, history, and exclusions.
 - `docs/admin-configuration-migration.md` - identity-provider administration, typed admin settings, reset behavior, and legacy property import.
 - `docs/document-object-storage.md` - all.zip replacement, immutable artifacts, encryption, API, and legacy import.
-- `docs/viewer-capability-routing.md` - entitlement-aware Leadtools/Syncfusion routing and durable worker lifecycle.
+- `docs/folders-and-document-lifecycle.md` - Explorer-style folders, metadata moves, lifecycle rules, and rollout.
+- `docs/document-format-capability-registry.md` - centralized format catalog, action matrix, policy hierarchy, and handler rules.
+- `docs/viewer-capability-routing.md` - entitlement-aware Syncfusion/browser/specialized routing and worker boundary.
 - `docs/ui-design-system.md` - approved Contentverse Next visual language, design tokens, and UI consistency rules.
+- `docs/ui-component-standards.md` - concrete reusable component dimensions, dialog rules, Explorer behavior, and UI completion checklist.
+- `docs/capture-and-scanning.md` - Linux capture backend, cross-platform agent contract, governed document finalization, and automation roadmap.
+- `docs/contentverse-forms-implementation-plan.md` - external Forms architecture, phased delivery, security, finalization, and rollout requirements.
+- `docs/forms-public-security-adapters.md` - Cloudflare Turnstile and local ClamAV configuration, failure behavior, and deployment verification.
 - `src/Contentverse.Web/` - React and TypeScript web client with runtime OIDC/API configuration and the document workspace.
 - `src/` - placeholder structure for future implementation.
 - `ops/` - deployment, packaging, and environment templates.

@@ -1,7 +1,10 @@
 [CmdletBinding()]
 param(
     [ValidatePattern('^\d+\.\d+\.\d+$')]
-    [string]$Version = '26.7.0'
+    [string]$Version = '26.7.0',
+
+    [ValidateRange(1024, 65535)]
+    [int]$Port = 8180
 )
 
 $ErrorActionPreference = 'Stop'
@@ -46,5 +49,5 @@ Copy-Item -Path (Join-Path $themeSource '*') -Destination $themeDestination -Rec
 
 Write-Output 'Local development credentials:'
 $secrets | ConvertTo-Json
-Write-Output 'Starting Keycloak at http://localhost:8080'
-& $keycloakCommand start-dev --import-realm --spi-theme-cache-themes=false --spi-theme-cache-templates=false --spi-theme-static-max-age=-1
+Write-Output "Starting Keycloak at http://localhost:$Port"
+& $keycloakCommand start-dev "--http-port=$Port" --import-realm --spi-theme-cache-themes=false --spi-theme-cache-templates=false --spi-theme-static-max-age=-1

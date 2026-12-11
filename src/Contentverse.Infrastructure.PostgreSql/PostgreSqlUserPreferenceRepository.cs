@@ -379,6 +379,12 @@ public sealed class PostgreSqlUserPreferenceRepository(NpgsqlDataSource dataSour
         JsonElement value,
         CancellationToken cancellationToken)
     {
+        if (string.Equals(preferenceKey, "preferences.repository.custom-columns", StringComparison.Ordinal))
+        {
+            ValidateRepositoryListLayout(value);
+            return;
+        }
+
         if (!string.Equals(preferenceKey, "preferences.default-room", StringComparison.Ordinal))
         {
             return;
@@ -390,6 +396,53 @@ public sealed class PostgreSqlUserPreferenceRepository(NpgsqlDataSource dataSour
         }
 
         await ValidateRoomAsync(connection, transaction, tenantId, defaultRoomId, cancellationToken);
+    }
+
+    private static void ValidateRepositoryListLayout(JsonElement value)
+    {
+        if (value.ValueKind == JsonValueKind.Array)
+        {
+            if (value.GetArrayLength() > 20 || value.EnumerateArray().Any(item =>
+                    item.ValueKind != JsonValueKind.String || !Guid.TryParse(item.GetString(), out _)))
+                throw new ArgumentException("Repository custom columns must contain at most 20 field UUIDs.");
+            return;
+        }
+
+        if (value.ValueKind != JsonValueKind.Object ||
+            !value.TryGetProperty("version", out var version) || version.ValueKind != JsonValueKind.Number || version.GetInt32() != 1 ||
+            !value.TryGetProperty("columns", out var columns) || columns.ValueKind != JsonValueKind.Array || columns.GetArrayLength() > 25)
+            throw new ArgumentException("Repository list layout is invalid.");
+
+        var keys = new HashSet<string>(StringComparer.Ordinal);
+        var customCount = 0;
+        foreach (var column in columns.EnumerateArray())
+        {
+            if (column.ValueKind != JsonValueKind.Object ||
+                !column.TryGetProperty("key", out var keyValue) || keyValue.ValueKind != JsonValueKind.String ||
+                !column.TryGetProperty("width", out var widthValue) || widthValue.ValueKind != JsonValueKind.Number ||
+                !widthValue.TryGetInt32(out var width) || width is < 72 or > 720)
+                throw new ArgumentException("Repository list layout contains an invalid column.");
+
+            var key = keyValue.GetString() ?? "";
+            if (!keys.Add(key)) throw new ArgumentException("Repository list layout contains duplicate columns.");
+            if (key.StartsWith("field:", StringComparison.Ordinal))
+            {
+                if (!Guid.TryParse(key["field:".Length..], out _))
+                    throw new ArgumentException("Repository list layout contains an invalid field column.");
+                customCount++;
+            }
+            else if (key is not ("system:name" or "system:type" or "system:size" or "system:modified" or "system:status"))
+                throw new ArgumentException("Repository list layout contains an unknown system column.");
+        }
+        if (customCount > 20) throw new ArgumentException("Repository list layout may contain at most 20 custom columns.");
+        if (!keys.Contains("system:name")) throw new ArgumentException("Repository list layout must include the Name column.");
+
+        if (!value.TryGetProperty("sort", out var sort) || sort.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined) return;
+        if (sort.ValueKind != JsonValueKind.Object ||
+            !sort.TryGetProperty("key", out var sortKey) || sortKey.ValueKind != JsonValueKind.String || !keys.Contains(sortKey.GetString() ?? "") ||
+            !sort.TryGetProperty("direction", out var direction) || direction.ValueKind != JsonValueKind.String ||
+            direction.GetString() is not ("asc" or "desc"))
+            throw new ArgumentException("Repository list layout contains an invalid sort.");
     }
 
     private static async ValueTask<Definition> ReadDefinitionAsync(

@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "key": "finance/2026/Customer-A/report-001.pdf",
+      "name": "report-001.pdf",
+      "sizeBytes": 248121,
+      "mediaType": "application/pdf",
+      "updatedAt": "2026-08-05T12:00:00Z",
+      "downloadUri": "https://approved-download.example.com/signed/report-001.pdf"
+    },
+    {
+      "key": "finance/2026/Customer-B/invoice-002.png",
+      "name": "invoice-002.png",
+      "sizeBytes": 184320,
+      "mediaType": "image/png",
+      "updatedAt": "2026-08-05T12:05:00Z",
+      "downloadUri": "https://approved-download.example.com/signed/invoice-002.png"
+    }
+  ],
+  "nextCursor": null
+}

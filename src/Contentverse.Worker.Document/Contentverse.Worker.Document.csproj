@@ -4,7 +4,7 @@
     <TargetFramework>net9.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <UserSecretsId>dotnet-Contentverse.Worker.Document-4a609c40-4217-4bec-9a76-996932899816</UserSecretsId>
+    <UserSecretsId>c69cedbe-7e4c-4ea5-80c0-c52b41e865da</UserSecretsId>
   </PropertyGroup>
 
   <ItemGroup>
@@ -15,6 +15,9 @@
     <ProjectReference Include="..\Contentverse.Platform\Contentverse.Platform.csproj" />
     <ProjectReference Include="..\Contentverse.Contracts\Contentverse.Contracts.csproj" />
     <ProjectReference Include="..\Contentverse.Infrastructure.PostgreSql\Contentverse.Infrastructure.PostgreSql.csproj" />
+    <ProjectReference Include="..\Contentverse.Infrastructure.Storage\Contentverse.Infrastructure.Storage.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Repository\Contentverse.Modules.Repository.csproj" />
+    <ProjectReference Include="..\Contentverse.Thumbnailing\Contentverse.Thumbnailing.csproj" />
     <ProjectReference Include="..\Contentverse.Worker.Common\Contentverse.Worker.Common.csproj" />
   </ItemGroup>
 </Project>

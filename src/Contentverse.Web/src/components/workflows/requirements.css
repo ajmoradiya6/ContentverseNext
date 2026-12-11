@@ -1,0 +1,9 @@
+.workflow-requirements { display: grid; gap: 18px; padding: 20px; }
+.workflow-requirements__list { min-width: 0; margin: 0; padding: 18px; border: 1px solid var(--border); border-radius: 10px; }
+.workflow-requirements__item { min-width: 0; margin: 18px 0; padding: 16px; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-subtle); }
+.workflow-requirements legend { max-width: 100%; overflow-wrap: anywhere; font-weight: 600; }
+.workflow-requirements__fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; margin-bottom: 16px; }
+.workflow-requirements__fields > .field { min-width: 0; }
+.workflow-requirements__fields select { width: 100%; min-width: 0; }
+.workflow-requirements__actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+.workflow-requirements > .button { justify-self: start; }

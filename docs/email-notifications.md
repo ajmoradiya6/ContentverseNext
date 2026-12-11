@@ -9,6 +9,8 @@
 5. Delivery succeeds, schedules a retry, or moves permanently to `DeadLettered`.
 6. `GET /notifications/email/{notificationId}` returns status without exposing message content.
 
+Tenant administrators can view aggregate notification health in **Organization → Notification delivery**. The panel reads `GET /api/admin/notifications/health` and reports in-app volume, unread/action-required counts, email queue state, delivery totals, oldest pending age, and the latest failure code. It never returns recipients, subjects, bodies, or notification messages.
+
 Send `Idempotency-Key` on POST requests. Repeating a request with the same tenant and key returns the original notification receipt instead of creating another job.
 
 ## Delivery Modes
@@ -48,3 +50,5 @@ ORDER BY created_at DESC;
 ```
 
 Never expose `to_addresses_json`, `subject`, or `body` in general operational dashboards. Define an outbox retention job after compliance and support requirements establish the required period.
+
+User-notification retention is independent from the email outbox. Dismissed and resolved in-app notifications are removed in bounded, indexed batches configured by `Notifications:Retention:BatchSize` so cleanup does not hold long-running locks on a busy tenant database.

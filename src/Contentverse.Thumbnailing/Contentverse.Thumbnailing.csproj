@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="..\Contentverse.Contracts\Contentverse.Contracts.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Magick.NET-Q16-AnyCPU" Version="14.15.0" />
+    <PackageReference Include="Microsoft.Extensions.Caching.Memory" Version="9.0.9" />
+    <PackageReference Include="MimeKit" Version="4.17.0" />
+    <PackageReference Include="HtmlSanitizer" Version="9.2.1039" />
+    <PackageReference Include="Syncfusion.HtmlToPdfConverter.Net.Windows" Version="34.1.33" />
+    <PackageReference Include="MsgReader" Version="6.1.0" />
+    <PackageReference Include="SkiaSharp" Version="3.119.1" />
+    <PackageReference Include="Syncfusion.DocIORenderer.Net.Core" Version="34.1.33" />
+    <PackageReference Include="Syncfusion.PdfToImageConverter.Net" Version="34.1.33" />
+    <PackageReference Include="Syncfusion.XlsIORenderer.Net.Core" Version="34.1.33" />
+  </ItemGroup>
+  <PropertyGroup>
+    <TargetFramework>net9.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+</Project>

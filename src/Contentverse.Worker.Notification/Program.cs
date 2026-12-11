@@ -2,6 +2,7 @@ using Contentverse.Infrastructure.PostgreSql;
 using Contentverse.Modules.Notifications;
 using Contentverse.Platform.Time;
 using Contentverse.Worker.Notification;
+using Contentverse.Worker.Common;
 
 var builder = Host.CreateApplicationBuilder(args);
 builder.Logging.ClearProviders();
@@ -32,4 +33,5 @@ else
 
 builder.Services.AddHostedService<NotificationWorker>();
 builder.Services.AddHostedService<PostgreSqlConfigurationChangeListener>();
+builder.Services.AddContentverseServiceHeartbeat(builder.Environment, "worker-notification", "Notification Worker", "Business");
 await builder.Build().RunAsync();

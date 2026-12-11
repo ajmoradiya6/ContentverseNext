@@ -48,7 +48,7 @@ $env:JAVA_HOME = Split-Path (Split-Path $java.Source -Parent) -Parent
 $secrets = Get-Content -LiteralPath $secretsPath -Raw | ConvertFrom-Json
 
 & $kcadm config credentials `
-    --server http://localhost:8080 `
+    --server http://localhost:8180 `
     --realm master `
     --user $secrets.keycloakAdminUsername `
     --password $secrets.keycloakAdminPassword | Out-Null

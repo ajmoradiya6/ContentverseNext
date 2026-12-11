@@ -139,6 +139,33 @@ white or neutral.
 - Secret values must be masked and must not be returned to the browser after
   being stored.
 
+### Form Designer
+
+- Keep the authenticated designer inside the standard Contentverse AppShell.
+- On desktop, use a restrained palette/canvas/properties layout; at narrower
+  widths, reflow those regions without introducing a separate mobile product.
+- Palette items support click and drag, while every drag action has an explicit
+  keyboard-accessible move control.
+- Keep the selected field visually clear with the existing primary, border,
+  surface, and focus tokens. Do not introduce a designer-specific palette.
+- Put field settings and bounded conditional rules in the contextual properties
+  region. Use plain labels such as “match all conditions” and “match any
+  condition”; do not expose an expression language.
+- Show save state in the editor header and preserve user work with debounced
+  autosave, conflict recovery, undo/redo, and unsaved-navigation protection.
+- Desktop, tablet, and mobile previews use the same renderer that will serve the
+  external respondent runtime; preview-only markup must not become a fork.
+
+## Operational Dialogs
+
+- Use the shared compact dialog treatment for routine repository and
+  administration actions.
+- Default maximum width is `420px`, with `18px` internal padding.
+- Dialog titles use `15px/21px`; descriptions use `10px/15px`.
+- Dialog inputs and action buttons use the compact `34px` control height.
+- Larger dialogs are reserved for workflows that genuinely require multiple
+  columns or substantial configuration, and must opt into that size explicitly.
+
 ## Viewer Workflows
 
 - The document remains the dominant surface in viewer screens.

@@ -6,6 +6,7 @@ namespace Contentverse.Modules.Licensing;
 
 public sealed class UnsignedJsonLicenseVerifier(string licensePath) : ILicenseVerifier
 {
+    private const int MaximumLicenseBytes = 1_048_576;
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
         PropertyNameCaseInsensitive = true
@@ -41,7 +42,20 @@ public sealed class UnsignedJsonLicenseVerifier(string licensePath) : ILicenseVe
                 LicenseTrustLevel.None);
         }
 
-        await using var licenseStream = File.OpenRead(licensePath);
+        await using var source = File.OpenRead(licensePath);
+        if (source.Length > MaximumLicenseBytes)
+            return EntitlementDecision.Denied(featureName, "Unsigned license file exceeds the configured size limit.");
+        using var licenseStream = new MemoryStream((int)source.Length);
+        var buffer = new byte[81920];
+        while (true)
+        {
+            var read = await source.ReadAsync(buffer, cancellationToken);
+            if (read == 0) break;
+            if (licenseStream.Length + read > MaximumLicenseBytes)
+                return EntitlementDecision.Denied(featureName, "Unsigned license file exceeds the configured size limit.");
+            await licenseStream.WriteAsync(buffer.AsMemory(0, read), cancellationToken);
+        }
+        licenseStream.Position = 0;
         var license = await JsonSerializer.DeserializeAsync<UnsignedLicenseDocument>(
             licenseStream,
             JsonOptions,

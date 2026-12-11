@@ -1,0 +1,42 @@
+{
+  "schemaVersion": "1.0",
+  "batchId": "CV-REPORT-SAMPLE-001",
+  "documents": [
+    {
+      "externalId": "report-98012521",
+      "documentName": "Report 98012521",
+      "documentType": "CVReport",
+      "indexFields": {
+        "reportName": "Sample automated report JSON",
+        "reportNumber": "98012521"
+      },
+      "files": [
+        "03-sidecar-cv-report/Report-98012521/000001.pdf"
+      ]
+    },
+    {
+      "externalId": "report-98012522",
+      "documentName": "Report 98012522",
+      "documentType": "CVReport",
+      "indexFields": {
+        "reportName": "Sample automated report XML",
+        "reportNumber": "98012522"
+      },
+      "files": [
+        "03-sidecar-cv-report/Report-98012522-XML/000001.pdf"
+      ]
+    },
+    {
+      "externalId": "report-98012523",
+      "documentName": "Report 98012523",
+      "documentType": "CVReport",
+      "indexFields": {
+        "reportName": "Sample automated report CSV",
+        "reportNumber": "98012523"
+      },
+      "files": [
+        "03-sidecar-cv-report/Report-98012523-CSV/000001.pdf"
+      ]
+    }
+  ]
+}

@@ -34,6 +34,9 @@ Preference changes and history access append compliance events to `audit_events`
 
 - Redaction passwords and provider credentials belong in authentication or secret-provider workflows.
 - Scanner names and local download paths are device settings, not roaming user preferences.
+- Notification toast mode is a roaming tenant-scoped user preference. `All`, `ActionRequired`, and `Off` control only temporary in-application alerts; the notification center always retains the full inbox.
+- Desktop alerts are a roaming tenant-scoped opt-in preference. When enabled, action-required notifications use the browser's operating-system notification API only while Contentverse is open in a background tab. Browser permission is requested only from the notification settings UI.
+- Notification toasts remain visible while the pointer or keyboard focus is inside them, respect reduced-motion preferences, and keep a permanent copy in the notification center after dismissal.
 - Permissions, dashboard restrictions, and feature access belong in authorization and licensing.
 - Service URLs and logging levels are deployment configuration.
 

@@ -100,7 +100,7 @@ export function SaasBillingPage() {
       {billing.isLoading ? <div className="admin-loading admin-loading--page">Loading subscription...</div>
         : billing.isError || !billing.data ? <BillingError message={billing.error?.message} />
           : <>
-              {hasSubscription && <nav className="billing-tabs" aria-label="Billing sections">
+              {hasSubscription && <nav className="billing-tabs app-tabs" aria-label="Billing sections">
                 <Tab active={view === 'overview'} onClick={() => setView('overview')} icon={ShieldCheck} label="Overview" />
                 <Tab active={view === 'seats'} onClick={() => setView('seats')} icon={UsersRound} label="Manage seats" />
                 <Tab active={view === 'invoices'} onClick={() => setView('invoices')} icon={ReceiptText} label="Invoices" />

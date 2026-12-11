@@ -2,13 +2,14 @@ import * as Dialog from '@radix-ui/react-dialog'
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
-  Archive, Boxes, Check, CircleCheck, MoreHorizontal, Pencil, Plus,
+  Archive, Boxes, Check, CircleCheck, LockKeyhole, MoreHorizontal, Pencil, Plus,
   RefreshCw, RotateCcw, Search, Settings2, UsersRound, X,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { AppShell } from '../components/AppShell'
+import { RepositoryAccessDialog } from '../components/access/RepositoryAccessDialog'
 import type { RoomRecord, SaasRoomOverview, SaasRoomOverviewItem } from '../types'
 import { useWorkspace } from '../workspace/workspace-context'
 
@@ -21,6 +22,7 @@ export function RoomsPage() {
   const [search, setSearch] = useState('')
   const [editingRoom, setEditingRoom] = useState<SaasRoomOverviewItem | null | undefined>()
   const [statusRoom, setStatusRoom] = useState<SaasRoomOverviewItem>()
+  const [accessRoom, setAccessRoom] = useState<SaasRoomOverviewItem>()
   const overview = useQuery({
     queryKey: ['saas-room-overview'],
     queryFn: ({ signal }) => workspace.api.get<SaasRoomOverview>('/admin/saas/rooms/overview', signal),
@@ -101,7 +103,7 @@ export function RoomsPage() {
               <span>{room.configurationOverrideCount ? `${room.configurationOverrideCount} overrides` : 'Organization defaults'}</span>
               <span title={new Date(room.lastActivityAt).toLocaleString()}>{formatDate(room.lastActivityAt)}</span>
               <span><i className={`status ${room.status === 'Active' ? 'status--success' : 'status--neutral'}`}>{room.status}</i></span>
-              <span><RoomActions room={room} onEdit={() => { update.reset(); setEditingRoom(room) }} onStatus={() => setStatusRoom(room)} /></span>
+              <span><RoomActions room={room} onEdit={() => { update.reset(); setEditingRoom(room) }} onManageAccess={() => setAccessRoom(room)} onStatus={() => setStatusRoom(room)} /></span>
             </div>) :
               <div className="admin-empty room-empty"><Boxes size={24} /><strong>{search ? 'No rooms match your search' : 'No rooms yet'}</strong><span>{search ? 'Try a different name, code, or status.' : 'Create a room when you are ready to organize documents.'}</span></div>}
         </div>
@@ -128,6 +130,13 @@ export function RoomsPage() {
         status: statusRoom.status === 'Archived' ? 'Active' : 'Archived',
       })}
     />
+    {accessRoom && <RepositoryAccessDialog
+      open
+      roomId={accessRoom.roomId}
+      administrativeEntry
+      onClose={() => setAccessRoom(undefined)}
+      onSaved={refreshRooms}
+    />}
   </AppShell>
 }
 
@@ -135,11 +144,12 @@ function RoomMetric({ icon: Icon, label, value }: { icon: typeof Boxes; label: s
   return <div><span><Icon size={17} /></span><p>{label}<strong>{value ?? '-'}</strong></p></div>
 }
 
-function RoomActions({ room, onEdit, onStatus }: { room: SaasRoomOverviewItem; onEdit: () => void; onStatus: () => void }) {
+function RoomActions({ room, onEdit, onManageAccess, onStatus }: { room: SaasRoomOverviewItem; onEdit: () => void; onManageAccess: () => void; onStatus: () => void }) {
   return <DropdownMenu.Root>
     <DropdownMenu.Trigger asChild><button className="icon-button table-action" aria-label={`Actions for ${room.displayName}`}><MoreHorizontal size={17} /></button></DropdownMenu.Trigger>
     <DropdownMenu.Portal><DropdownMenu.Content className="menu room-actions-menu" align="end">
       <DropdownMenu.Item onSelect={onEdit}><Pencil size={14} />Edit room details</DropdownMenu.Item>
+      <DropdownMenu.Item onSelect={onManageAccess} disabled={room.status !== 'Active'}><LockKeyhole size={14} />Manage repository access</DropdownMenu.Item>
       <DropdownMenu.Separator />
       <DropdownMenu.Item onSelect={onStatus}>{room.status === 'Archived' ? <RotateCcw size={14} /> : <Archive size={14} />}{room.status === 'Archived' ? 'Restore room' : 'Archive room'}</DropdownMenu.Item>
     </DropdownMenu.Content></DropdownMenu.Portal>
@@ -168,7 +178,7 @@ function RoomDialog({ open, room, saving, error, onOpenChange, onSave }: {
   }
   return <Dialog.Root open={open} onOpenChange={onOpenChange}><Dialog.Portal><Dialog.Overlay className="dialog-overlay" /><Dialog.Content className="dialog saas-dialog room-dialog">
     <div className="dialog__title-row">
-      <div><Dialog.Title>{room ? 'Edit room' : 'Create room'}</Dialog.Title><Dialog.Description>{room ? 'Update the room name and description. Its permanent room code will not change.' : 'Create a secure document workspace that inherits organization defaults.'}</Dialog.Description></div>
+      <div><Dialog.Title>{room ? 'Edit room' : 'Create room'}</Dialog.Title><Dialog.Description className="dialog__description">{room ? 'Update the room name and description. Its permanent room code will not change.' : 'Create a secure document workspace that inherits organization defaults.'}</Dialog.Description></div>
       <Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close>
     </div>
     <form onSubmit={submit}>
@@ -191,7 +201,7 @@ function RoomStatusDialog({ room, saving, error, onOpenChange, onConfirm }: {
   const restoring = room?.status === 'Archived'
   return <Dialog.Root open={room !== undefined} onOpenChange={onOpenChange}><Dialog.Portal><Dialog.Overlay className="dialog-overlay" /><Dialog.Content className="dialog confirm-dialog">
     <div className="dialog__title-row">
-      <div><Dialog.Title>{restoring ? 'Restore room?' : 'Archive room?'}</Dialog.Title><Dialog.Description>{restoring ? `${room?.displayName} will become available to its assigned members again.` : `${room?.displayName} will be hidden from document access. Its documents, settings, and audit history will be retained.`}</Dialog.Description></div>
+      <div><Dialog.Title>{restoring ? 'Restore room?' : 'Archive room?'}</Dialog.Title><Dialog.Description className="dialog__description">{restoring ? `${room?.displayName} will become available to its assigned members again.` : `${room?.displayName} will be hidden from document access. Its documents, settings, and audit history will be retained.`}</Dialog.Description></div>
       <Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close>
     </div>
     {error && <p className="form-error">{error}</p>}

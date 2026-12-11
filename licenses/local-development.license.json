@@ -9,7 +9,8 @@
   "features": [
     "repository.documents",
     "viewer.annotations",
-    "feature-flags.local"
+    "feature-flags.local",
+    "forms.external-intake"
   ],
   "limits": {
     "users": 50,
@@ -25,7 +26,8 @@
       "features": [
         "repository.documents",
         "viewer.annotations",
-        "feature-flags.local"
+        "feature-flags.local",
+        "forms.external-intake"
       ]
     }
   ],

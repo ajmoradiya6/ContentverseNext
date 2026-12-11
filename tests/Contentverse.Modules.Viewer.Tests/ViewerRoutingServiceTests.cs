@@ -19,42 +19,61 @@ public sealed class ViewerRoutingServiceTests
     }
 
     [Fact]
-    public async Task BroadFormatViewUsesLeadtools()
+    public async Task BrowserNativeFormatsUseBrowserProvider()
     {
-        var decision = await CreateRouter().RouteAsync(Request("image/tiff", ".tiff", ViewerOperation.View));
-        Assert.Equal(ViewerProvider.Leadtools, decision.Provider);
-        Assert.True(decision.RequiresServerPreparation);
-    }
+        var requests = new[]
+        {
+            ("image/png", ".png"),
+            ("text/plain", ".txt"),
+            ("application/xml", ".xml"),
+            ("text/html", ".html"),
+            ("video/mp4", ".mp4"),
+            ("application/zip", ".zip")
+        };
 
-    [Theory]
-    [InlineData(ViewerOperation.Redact)]
-    [InlineData(ViewerOperation.UnlockRedaction)]
-    public async Task SecuritySensitiveOperationsAlwaysUseLeadtools(ViewerOperation operation)
-    {
-        var decision = await CreateRouter().RouteAsync(Request("application/pdf", ".pdf", operation));
-        Assert.True(decision.Allowed);
-        Assert.Equal(ViewerProvider.Leadtools, decision.Provider);
-        Assert.Equal("SecuritySensitiveCapability", decision.ReasonCode);
+        foreach (var (mediaType, extension) in requests)
+        {
+            var decision = await CreateRouter().RouteAsync(Request(mediaType, extension, ViewerOperation.View));
+            Assert.True(decision.Allowed);
+            Assert.Equal(ViewerProvider.Browser, decision.Provider);
+        }
     }
 
     [Fact]
-    public async Task RedactionFailsClosedWhenLeadtoolsIsDisabled()
+    public async Task ScannedImageUsesBrowserSourceViewer()
     {
-        var config = new FakeConfiguration(new Dictionary<string, object?> { ["viewer.providers.leadtools-enabled"] = false });
-        var decision = await CreateRouter(config).RouteAsync(Request("application/pdf", ".pdf", ViewerOperation.Redact));
+        var config = new FakeConfiguration(new Dictionary<string, object?>
+        {
+            ["viewer.providers.specialized-enabled"] = true
+        });
+        var decision = await CreateRouter(config).RouteAsync(Request("image/tiff", ".tiff", ViewerOperation.View));
+
+        Assert.True(decision.Allowed);
+        Assert.Equal(ViewerProvider.Browser, decision.Provider);
+        Assert.True(decision.RequiresServerPreparation);
+    }
+
+    [Fact]
+    public async Task SpecializedFormatFailsClosedWhenHandlerIsDisabled()
+    {
+        var decision = await CreateRouter().RouteAsync(Request("image/vnd.djvu", ".djvu", ViewerOperation.View));
+
         Assert.False(decision.Allowed);
         Assert.Null(decision.Provider);
         Assert.Equal("ProviderUnavailable", decision.ReasonCode);
     }
 
     [Fact]
-    public async Task UnsupportedLightweightFormatFallsBackByCapability()
+    public async Task DownloadOnlyPresentationDoesNotClaimPreviewSupport()
     {
-        var config = new FakeConfiguration(new Dictionary<string, object?> { ["viewer.default-engine"] = "Syncfusion" });
-        var decision = await CreateRouter(config).RouteAsync(Request("image/tiff", ".tiff", ViewerOperation.View));
-        Assert.True(decision.Allowed);
-        Assert.Equal(ViewerProvider.Leadtools, decision.Provider);
-        Assert.Equal("CapabilityFallback", decision.ReasonCode);
+        var decision = await CreateRouter().RouteAsync(Request(
+            "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+            ".pptx",
+            ViewerOperation.View));
+
+        Assert.False(decision.Allowed);
+        Assert.Null(decision.Provider);
+        Assert.Equal("FormatNotSupported", decision.ReasonCode);
     }
 
     [Fact]
@@ -65,6 +84,20 @@ public sealed class ViewerRoutingServiceTests
         Assert.False(decision.Allowed);
         Assert.Equal("FeatureNotEntitled", decision.ReasonCode);
         Assert.Equal("viewer.export", decision.RequiredFeature);
+    }
+
+    [Fact]
+    public async Task Pending_file_routes_without_an_artifact_or_persisting_a_decision()
+    {
+        var decisions = new CapturingDecisions();
+        var router = new ViewerRoutingService(new FakeConfiguration(), new FakeFeatures(), decisions);
+        var request = Request("application/pdf", ".pdf", ViewerOperation.View) with { ArtifactId = Guid.Empty, IsTransient = true };
+        Assert.True((await router.RouteAsync(request)).Allowed);
+        Assert.Equal(0, decisions.Count);
+        Assert.False((await router.RouteAsync(request with { MediaType = "application/octet-stream", FileExtension = ".exe" })).Allowed);
+        Assert.Equal(0, decisions.Count);
+        await router.RouteAsync(Request("application/pdf", ".pdf", ViewerOperation.View));
+        Assert.Equal(1, decisions.Count);
     }
 
     private static ViewerRoutingService CreateRouter(FakeConfiguration? config = null, FakeFeatures? features = null)
@@ -98,7 +131,8 @@ public sealed class ViewerRoutingServiceTests
 
     private sealed class CapturingDecisions : IViewerRoutingDecisionRepository
     {
+        public int Count { get; private set; }
         public ValueTask SaveAsync(ViewerRoutingRequest request, ViewerRoutingDecision decision, CancellationToken cancellationToken = default)
-            => ValueTask.CompletedTask;
+        { Count++; return ValueTask.CompletedTask; }
     }
 }

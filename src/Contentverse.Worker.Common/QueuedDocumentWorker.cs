@@ -4,7 +4,6 @@ using Contentverse.Contracts.Services;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using Contentverse.Modules.Audit;
 
 namespace Contentverse.Worker.Common;
 
@@ -26,7 +25,6 @@ public sealed class QueuedDocumentWorker(
                 await using var scope = scopeFactory.CreateAsyncScope();
                 var queue = scope.ServiceProvider.GetRequiredService<IDocumentJobQueue>();
                 var processor = scope.ServiceProvider.GetRequiredService<IDocumentJobProcessor>();
-                var audit = scope.ServiceProvider.GetRequiredService<IAuditTrail>();
                 var job = await queue.DequeueAsync(capability.SupportedJobTypes, stoppingToken);
                 if (job is null)
                 {
@@ -35,9 +33,11 @@ public sealed class QueuedDocumentWorker(
                 }
 
                 DocumentProcessingResult result;
+                using var processing = CancellationTokenSource.CreateLinkedTokenSource(stoppingToken);
+                var renewal = RenewLeaseUntilCompletedAsync(queue, job, processing, stoppingToken);
                 try
                 {
-                    result = await processor.ProcessAsync(job, stoppingToken);
+                    result = await processor.ProcessAsync(job, processing.Token);
                 }
                 catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
                 {
@@ -45,20 +45,23 @@ public sealed class QueuedDocumentWorker(
                 }
                 catch (Exception exception)
                 {
-                    logger.LogError(exception, "Job {JobId} failed in {ServiceName}.", job.JobId, capability.ServiceName);
+                    logger.LogError("Job {JobId} failed in {ServiceName} with {ErrorType}.",
+                        job.JobId, capability.ServiceName, exception.GetType().Name);
                     result = new DocumentProcessingResult(job.JobId, job.TenantId, job.JobType, false,
-                        "Processor threw an exception.", null, "ProcessorException", exception.Message, DateTimeOffset.UtcNow);
+                        "Processor threw an exception.", null, "ProcessorException",
+                        "The document processor failed.", DateTimeOffset.UtcNow);
+                }
+                finally
+                {
+                    await processing.CancelAsync();
+                    await renewal;
                 }
 
-                await queue.CompleteAsync(result, stoppingToken);
-                await audit.AppendAsync(new AuditEvent(
-                    Guid.NewGuid(), result.TenantId, job.RequestedByUserId, AuditAction.DocumentJobCompleted,
-                    "DocumentProcessingJob", result.JobId.ToString(), result.Succeeded, result.ErrorMessage,
-                    new Dictionary<string, string>
-                    {
-                        ["jobType"] = result.JobType.ToString(),
-                        ["errorCode"] = result.ErrorCode ?? string.Empty
-                    }, result.CompletedAt), stoppingToken);
+                await queue.CompleteAsync(result with
+                {
+                    LeaseId = job.LeaseId,
+                    Attempt = job.Attempt
+                }, stoppingToken);
                 logger.LogInformation("Job {JobId} completed in {ServiceName} with status {Succeeded}.",
                     job.JobId, capability.ServiceName, result.Succeeded);
             }
@@ -68,9 +71,43 @@ public sealed class QueuedDocumentWorker(
             }
             catch (Exception exception)
             {
-                logger.LogError(exception, "Document worker loop failed; polling will resume.");
+                logger.LogError("Document worker loop failed with {ErrorType}; polling will resume.",
+                    exception.GetType().Name);
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
+        }
+    }
+
+    private static async Task RenewLeaseUntilCompletedAsync(
+        IDocumentJobQueue queue, DocumentProcessingJob job, CancellationTokenSource processing,
+        CancellationToken stoppingToken)
+    {
+        if (job.LeaseId is not Guid leaseId)
+        {
+            await processing.CancelAsync();
+            return;
+        }
+        try
+        {
+            while (!processing.IsCancellationRequested)
+            {
+                await Task.Delay(TimeSpan.FromMinutes(1), processing.Token);
+                if (!await queue.RenewLeaseAsync(
+                        job.TenantId, job.JobId, leaseId, job.Attempt, processing.Token))
+                {
+                    await processing.CancelAsync();
+                    return;
+                }
+            }
+        }
+        catch (OperationCanceledException) when (processing.IsCancellationRequested || stoppingToken.IsCancellationRequested)
+        {
+            // Normal processor completion or host shutdown stops the heartbeat.
+        }
+        catch
+        {
+            await processing.CancelAsync();
+            throw;
         }
     }
 }

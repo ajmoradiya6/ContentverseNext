@@ -34,6 +34,8 @@ public sealed class PostgreSqlSecretReferenceRepository(NpgsqlDataSource dataSou
             ON CONFLICT (secret_reference) DO UPDATE SET
                 provider = EXCLUDED.provider, locator = EXCLUDED.locator, updated_at = now()
             WHERE secret_references.tenant_id = EXCLUDED.tenant_id
+              AND NOT EXISTS (SELECT 1 FROM encrypted_secret_values s
+                WHERE s.tenant_id=secret_references.tenant_id AND s.secret_reference=secret_references.secret_reference)
             RETURNING secret_reference, tenant_id, provider, locator, created_at, updated_at
             """;
         await using var command = dataSource.CreateCommand(sql);
@@ -42,7 +44,7 @@ public sealed class PostgreSqlSecretReferenceRepository(NpgsqlDataSource dataSou
         command.Parameters.AddWithValue("provider", AllowedProviders.Single(provider => provider.Equals(value.Provider, StringComparison.OrdinalIgnoreCase)));
         command.Parameters.AddWithValue("locator", value.Locator.Trim());
         await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        if (!await reader.ReadAsync(cancellationToken)) throw new InvalidOperationException("Secret reference belongs to another tenant.");
+        if (!await reader.ReadAsync(cancellationToken)) throw new InvalidOperationException("Secret reference is unavailable or is managed by credential rotation and cannot be replaced here.");
         return Read(reader);
     }
 

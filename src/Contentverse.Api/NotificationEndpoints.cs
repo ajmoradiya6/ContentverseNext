@@ -11,6 +11,167 @@ internal static class NotificationEndpoints
 {
     public static void MapNotificationEndpoints(this WebApplication app, IConfiguration configuration)
     {
+        var personal = app.MapGroup("/api/me/notifications").RequireAuthorizationIfKeycloak(configuration);
+
+        personal.MapGet("/", async (
+            int? limit,
+            string? cursor,
+            UserNotificationView? view,
+            ITenantContextAccessor tenant,
+            IIdentityResolver identityResolver,
+            IUserNotificationRepository repository,
+            CancellationToken ct) =>
+        {
+            var user = await ResolveActiveUserAsync(tenant, identityResolver, ct);
+            return user is null
+                ? Results.Unauthorized()
+                : Results.Ok(await repository.ListAsync(
+                    tenant.Current.TenantId, user.UserId, limit ?? 20, cursor, view ?? UserNotificationView.All, ct));
+        });
+
+        personal.MapGet("/unread-count", async (
+            ITenantContextAccessor tenant,
+            IIdentityResolver identityResolver,
+            IUserNotificationRepository repository,
+            CancellationToken ct) =>
+        {
+            var user = await ResolveActiveUserAsync(tenant, identityResolver, ct);
+            return user is null
+                ? Results.Unauthorized()
+                : Results.Ok(new { unreadCount = await repository.GetUnreadCountAsync(tenant.Current.TenantId, user.UserId, ct) });
+        });
+
+        personal.MapGet("/stream", async (
+            HttpContext context,
+            ITenantContextAccessor tenant,
+            IIdentityResolver identityResolver,
+            UserNotificationChangeFeed feed,
+            CancellationToken ct) =>
+        {
+            var user = await ResolveActiveUserAsync(tenant, identityResolver, ct);
+            if (user is null)
+            {
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                return;
+            }
+
+            UserNotificationChangeSubscription subscription;
+            try
+            {
+                subscription = feed.Subscribe(tenant.Current.TenantId);
+            }
+            catch (InvalidOperationException)
+            {
+                context.Response.StatusCode = StatusCodes.Status503ServiceUnavailable;
+                await context.Response.WriteAsJsonAsync(new
+                {
+                    error = "NotificationStreamCapacityReached",
+                    message = "Live notification updates are temporarily at capacity. Polling remains available."
+                }, ct);
+                return;
+            }
+
+            await using (subscription)
+            {
+                context.Response.StatusCode = StatusCodes.Status200OK;
+                context.Response.ContentType = "text/event-stream";
+                context.Response.Headers.CacheControl = "no-cache, no-store";
+                context.Response.Headers.Append("X-Accel-Buffering", "no");
+                await context.Response.WriteAsync("retry: 3000\n\n", ct);
+                await context.Response.Body.FlushAsync(ct);
+
+                try
+                {
+                    while (!ct.IsCancellationRequested)
+                    {
+                        var hasChange = false;
+                        using (var heartbeat = CancellationTokenSource.CreateLinkedTokenSource(ct))
+                        {
+                            heartbeat.CancelAfter(TimeSpan.FromSeconds(20));
+                            try
+                            {
+                                await subscription.WaitAsync(heartbeat.Token);
+                                hasChange = true;
+                            }
+                            catch (OperationCanceledException) when (!ct.IsCancellationRequested) { }
+                        }
+
+                        if (hasChange)
+                            await context.Response.WriteAsync("event: changed\ndata: {}\n\n", ct);
+                        else
+                            await context.Response.WriteAsync(": keep-alive\n\n", ct);
+                        await context.Response.Body.FlushAsync(ct);
+                    }
+                }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+            }
+        });
+
+        personal.MapPost("/{notificationId:guid}/read", async (
+            Guid notificationId,
+            ITenantContextAccessor tenant,
+            IIdentityResolver identityResolver,
+            IUserNotificationRepository repository,
+            CancellationToken ct) =>
+        {
+            var user = await ResolveActiveUserAsync(tenant, identityResolver, ct);
+            if (user is null) return Results.Unauthorized();
+            return await repository.MarkReadAsync(tenant.Current.TenantId, user.UserId, notificationId, ct)
+                ? Results.NoContent()
+                : Results.NotFound();
+        });
+
+        personal.MapPost("/read-all", async (
+            ITenantContextAccessor tenant,
+            IIdentityResolver identityResolver,
+            IUserNotificationRepository repository,
+            CancellationToken ct) =>
+        {
+            var user = await ResolveActiveUserAsync(tenant, identityResolver, ct);
+            if (user is null) return Results.Unauthorized();
+            return Results.Ok(new { updated = await repository.MarkAllReadAsync(tenant.Current.TenantId, user.UserId, ct) });
+        });
+
+        personal.MapPost("/clear-read", async (
+            ITenantContextAccessor tenant,
+            IIdentityResolver identityResolver,
+            IUserNotificationRepository repository,
+            CancellationToken ct) =>
+        {
+            var user = await ResolveActiveUserAsync(tenant, identityResolver, ct);
+            if (user is null) return Results.Unauthorized();
+            return Results.Ok(new { updated = await repository.DismissReadAsync(tenant.Current.TenantId, user.UserId, ct) });
+        });
+
+        personal.MapPost("/{notificationId:guid}/dismiss", async (
+            Guid notificationId,
+            ITenantContextAccessor tenant,
+            IIdentityResolver identityResolver,
+            IUserNotificationRepository repository,
+            CancellationToken ct) =>
+        {
+            var user = await ResolveActiveUserAsync(tenant, identityResolver, ct);
+            if (user is null) return Results.Unauthorized();
+            return await repository.DismissAsync(tenant.Current.TenantId, user.UserId, notificationId, ct)
+                ? Results.NoContent()
+                : Results.NotFound();
+        });
+
+        var administration = app.MapGroup("/api/admin/notifications")
+            .RequireAuthorizationIfKeycloak(configuration);
+        administration.MapGet("/health", async (
+            ITenantContextAccessor tenant,
+            IIdentityResolver identityResolver,
+            IEmailNotificationQueue queue,
+            CancellationToken ct) =>
+        {
+            var admin = await SaasAdministrationEndpoints.ResolveTenantAdminAsync(
+                tenant, identityResolver, ct);
+            return admin.User is null
+                ? admin.Error!
+                : Results.Ok(await queue.GetHealthAsync(tenant.Current.TenantId, ct));
+        });
+
         var group = app.MapGroup("/notifications").RequireAuthorizationIfKeycloak(configuration);
 
         group.MapPost("/email", async (
@@ -60,6 +221,15 @@ internal static class NotificationEndpoints
             var receipt = await queue.FindAsync(tenant.Current.TenantId, notificationId, ct);
             return receipt is null ? Results.NotFound() : Results.Ok(receipt);
         });
+    }
+
+    private static async ValueTask<ApplicationUser?> ResolveActiveUserAsync(
+        ITenantContextAccessor tenant,
+        IIdentityResolver identityResolver,
+        CancellationToken cancellationToken)
+    {
+        var identity = await identityResolver.ResolveCurrentUserAsync(tenant.Current, cancellationToken);
+        return identity.IsAuthenticated && identity.User is { IsActive: true } ? identity.User : null;
     }
 
     private static void Validate(QueueEmailRequest request)

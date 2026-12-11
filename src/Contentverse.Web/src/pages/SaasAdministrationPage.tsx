@@ -96,7 +96,7 @@ export function SaasAdministrationPage() {
             : overview.isLoading || !overview.data ? <div className="admin-loading admin-loading--page">Loading plan and members...</div>
               : <>
                 <SubscriptionSummary overview={overview.data} />
-                <div className="admin-tabs" role="tablist" aria-label="SaaS administration views">
+                <div className="admin-tabs app-tabs" role="tablist" aria-label="SaaS administration views">
                   <button className={view === 'members' ? 'is-active' : ''} onClick={() => setView('members')}><UsersRound size={16} />Members <i>{overview.data.members.filter(member => member.status !== 'Removed').length}</i></button>
                   <button className={view === 'invitations' ? 'is-active' : ''} onClick={() => setView('invitations')}><Mail size={16} />Invitations <i>{pendingInvitations.length}</i></button>
                 </div>
@@ -224,7 +224,7 @@ function InvitationDialog({ open, availableSeats, rooms, saving, error, onOpenCh
     onSave({ email: email.trim(), displayName: displayName.trim() || undefined, contentRole: contentRole || undefined, isTenantAdministrator: isAdmin, roomAccessScope: contentRole ? roomScope : 'None', roomIds: contentRole && roomScope === 'Selected' ? roomIds : [] })
   }
   return <Dialog.Root open={open} onOpenChange={onOpenChange}><Dialog.Portal><Dialog.Overlay className="dialog-overlay" /><Dialog.Content className="dialog saas-dialog">
-    <div className="dialog__title-row"><div><Dialog.Title>Invite a member</Dialog.Title><Dialog.Description>The invitation must be accepted using this verified email address.</Dialog.Description></div><Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
+    <div className="dialog__title-row"><div><Dialog.Title>Invite a member</Dialog.Title><Dialog.Description className="dialog__description">The invitation must be accepted using this verified email address.</Dialog.Description></div><Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
     <form onSubmit={submit}>
       <div className="form-grid"><label className="field"><span>Email address</span><input type="email" autoFocus value={email} onChange={event => setEmail(event.target.value)} placeholder="name@company.com" /></label><label className="field"><span>Name <small>Optional</small></span><input value={displayName} onChange={event => setDisplayName(event.target.value)} placeholder="Full name" /></label></div>
       <label className="field"><span>Access preset <small>Uses one seat when enabled</small></span><select value={contentRole} onChange={event => setContentRole(event.target.value as SaasContentRole | '')}><option value="Member">Contributor - create and manage documents</option><option value="Viewer">Viewer - view and download documents</option><option value="">Administrator only - no document access</option></select></label>
@@ -268,7 +268,7 @@ function MemberDialog({ member, rooms, saving, error, onOpenChange, onSave }: { 
     })
   }
   return <Dialog.Root open={Boolean(member)} onOpenChange={onOpenChange}><Dialog.Portal><Dialog.Overlay className="dialog-overlay" /><Dialog.Content className="dialog saas-dialog">
-    <div className="dialog__title-row"><div><Dialog.Title>Edit member</Dialog.Title><Dialog.Description>{member?.displayName}<br />{member?.email}</Dialog.Description></div><Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
+    <div className="dialog__title-row"><div><Dialog.Title>Edit member</Dialog.Title><Dialog.Description className="dialog__description">{member?.displayName}<br />{member?.email}</Dialog.Description></div><Dialog.Close asChild><button className="icon-button" aria-label="Close"><X size={17} /></button></Dialog.Close></div>
     <form onSubmit={submit}>
       <label className="field"><span>Access preset <small>Uses one seat when enabled</small></span><select value={contentRole} disabled={status === 'Removed' || member?.isTenantOwner} onChange={event => setContentRole(event.target.value as SaasContentRole | '')}><option value="Member">Contributor - create and manage documents</option><option value="Viewer">Viewer - view and download documents</option><option value="">Administrator only - no document access</option></select></label>
       {contentRole && <RoomAccessFields rooms={rooms} scope={roomScope} roomIds={roomIds} onScope={setRoomScope} onRooms={setRoomIds} />}

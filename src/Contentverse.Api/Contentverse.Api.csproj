@@ -4,6 +4,8 @@
     <ProjectReference Include="..\Contentverse.Platform\Contentverse.Platform.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Tenancy\Contentverse.Modules.Tenancy.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Licensing\Contentverse.Modules.Licensing.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Marketplace\Contentverse.Modules.Marketplace.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Marketplace\Contentverse.Modules.Marketplace.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.FeatureFlags\Contentverse.Modules.FeatureFlags.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Identity\Contentverse.Modules.Identity.csproj" />
     <ProjectReference Include="..\Contentverse.Contracts\Contentverse.Contracts.csproj" />
@@ -12,14 +14,26 @@
     <ProjectReference Include="..\Contentverse.Modules.Audit\Contentverse.Modules.Audit.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Repository\Contentverse.Modules.Repository.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Configuration\Contentverse.Modules.Configuration.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.DocumentTypes\Contentverse.Modules.DocumentTypes.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Forms\Contentverse.Modules.Forms.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Workflows\Contentverse.Modules.Workflows.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Notifications\Contentverse.Modules.Notifications.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.UserPreferences\Contentverse.Modules.UserPreferences.csproj" />
     <ProjectReference Include="..\Contentverse.Modules.Viewer\Contentverse.Modules.Viewer.csproj" />
+    <ProjectReference Include="..\Contentverse.Modules.Capture\Contentverse.Modules.Capture.csproj" />
+    <ProjectReference Include="..\Contentverse.Thumbnailing\Contentverse.Thumbnailing.csproj" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="9.0.9" />
     <PackageReference Include="Stripe.net" Version="52.1.0" />
+    <PackageReference Include="Syncfusion.EJ2.Spreadsheet.AspNet.Core" Version="34.1.33" />
+    <PackageReference Include="Syncfusion.EJ2.WordEditor.AspNet.Core" Version="34.1.33" />
+    <PackageReference Include="Syncfusion.Pdf.Net.Core" Version="34.1.33" />
+    <PackageReference Include="MimeKit" Version="4.17.0" />
+    <PackageReference Include="HtmlSanitizer" Version="9.2.1039" />
+    <PackageReference Include="Syncfusion.HtmlToPdfConverter.Net.Windows" Version="34.1.33" />
+    <PackageReference Include="ZXing.Net" Version="0.16.11" />
   </ItemGroup>
 
   <PropertyGroup>

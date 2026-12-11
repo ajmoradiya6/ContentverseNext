@@ -33,6 +33,9 @@ public sealed class PostgreSqlCanonicalIdentityAccessRepository(NpgsqlDataSource
 
         canonical = await SaveUserAsync(connection, transaction, externalUser, canonical, cancellationToken);
         await LinkExternalIdentitiesAsync(connection, transaction, externalUser, canonical.UserId, cancellationToken);
+        await SaveExternalGroupSnapshotAsync(
+            connection, transaction, externalUser.TenantId, canonical.UserId,
+            externalUser.ExternalGroups, cancellationToken);
         var membershipActive = deploymentMode is not DeploymentMode.Saas
             || await HasActiveSaasMembershipAsync(
                 connection, transaction, externalUser.TenantId, canonical.UserId, cancellationToken);
@@ -42,7 +45,8 @@ public sealed class PostgreSqlCanonicalIdentityAccessRepository(NpgsqlDataSource
                 connection, transaction, externalUser, canonical.UserId, deploymentMode, cancellationToken)
             : [];
         var permissions = effectiveActive
-            ? await ResolvePermissionsAsync(connection, transaction, profiles, cancellationToken)
+            ? await ResolvePermissionsAsync(
+                connection, transaction, externalUser.TenantId, canonical.UserId, profiles, cancellationToken)
             : new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var accessConfigurationExists = await AccessConfigurationExistsAsync(
             connection, transaction, externalUser.TenantId, cancellationToken);
@@ -190,6 +194,41 @@ public sealed class PostgreSqlCanonicalIdentityAccessRepository(NpgsqlDataSource
             {
                 throw new IdentityProviderUnavailableException(user.TenantId, providerId);
             }
+        }
+    }
+
+    private static async ValueTask SaveExternalGroupSnapshotAsync(
+        NpgsqlConnection connection,
+        NpgsqlTransaction transaction,
+        string tenantId,
+        Guid userId,
+        IReadOnlySet<string> externalGroups,
+        CancellationToken cancellationToken)
+    {
+        await using (var clear = new NpgsqlCommand("""
+            DELETE FROM repository_user_external_groups
+            WHERE tenant_id = @tenant_id AND user_id = @user_id
+            """, connection, transaction))
+        {
+            clear.Parameters.AddWithValue("tenant_id", tenantId);
+            clear.Parameters.AddWithValue("user_id", userId);
+            await clear.ExecuteNonQueryAsync(cancellationToken);
+        }
+
+        foreach (var groupId in externalGroups
+                     .Select(value => value.Trim())
+                     .Where(value => value.Length > 0)
+                     .Distinct(StringComparer.OrdinalIgnoreCase))
+        {
+            await using var insert = new NpgsqlCommand("""
+                INSERT INTO repository_user_external_groups (
+                    tenant_id, user_id, external_group_id, observed_at)
+                VALUES (@tenant_id, @user_id, @external_group_id, now())
+                """, connection, transaction);
+            insert.Parameters.AddWithValue("tenant_id", tenantId);
+            insert.Parameters.AddWithValue("user_id", userId);
+            insert.Parameters.AddWithValue("external_group_id", groupId);
+            await insert.ExecuteNonQueryAsync(cancellationToken);
         }
     }
 
@@ -357,24 +396,74 @@ public sealed class PostgreSqlCanonicalIdentityAccessRepository(NpgsqlDataSource
     private static async ValueTask<IReadOnlySet<string>> ResolvePermissionsAsync(
         NpgsqlConnection connection,
         NpgsqlTransaction transaction,
+        string tenantId,
+        Guid userId,
         IReadOnlyList<ResolvedAccessProfile> profiles,
         CancellationToken cancellationToken)
     {
         var permissions = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        if (profiles.Count == 0) return permissions;
-        const string sql = """
-            SELECT DISTINCT assignment.permission_code
-            FROM access_profile_permissions assignment
-            JOIN permissions permission ON permission.permission_code = assignment.permission_code
-            WHERE assignment.access_profile_id = ANY(@profile_ids)
-              AND permission.is_active
+        if (profiles.Count > 0)
+        {
+            const string profileSql = """
+                SELECT DISTINCT assignment.permission_code
+                FROM access_profile_permissions assignment
+                JOIN permissions permission ON permission.permission_code = assignment.permission_code
+                WHERE assignment.access_profile_id = ANY(@profile_ids)
+                  AND permission.is_active
+                """;
+            await using var profileCommand = new NpgsqlCommand(profileSql, connection, transaction);
+            profileCommand.Parameters.AddWithValue(
+                "profile_ids", NpgsqlDbType.Array | NpgsqlDbType.Uuid,
+                profiles.Select(value => value.AccessProfileId).ToArray());
+            await using var profileReader = await profileCommand.ExecuteReaderAsync(cancellationToken);
+            while (await profileReader.ReadAsync(cancellationToken)) permissions.Add(profileReader.GetString(0));
+        }
+
+        // Forms are tenant-wide product capabilities. A Forms permission included in a
+        // repository role becomes effective only from an Allow assignment at room level;
+        // folder assignments continue to affect repository content only.
+        const string roleSql = """
+            SELECT DISTINCT role_permission.permission_code
+            FROM repository_access_assignments assignment
+            JOIN repository_security_scopes scope
+              ON scope.security_scope_id = assignment.security_scope_id
+             AND scope.tenant_id = assignment.tenant_id
+             AND scope.folder_id IS NULL
+            JOIN repository_roles role
+              ON role.repository_role_id = assignment.repository_role_id
+             AND role.tenant_id = assignment.tenant_id
+             AND role.is_active
+            JOIN repository_role_permissions role_permission
+              ON role_permission.repository_role_id = role.repository_role_id
+             AND role_permission.permission_code LIKE 'forms.%'
+            JOIN permissions permission
+              ON permission.permission_code = role_permission.permission_code
+             AND permission.is_active
+            LEFT JOIN repository_groups groups
+              ON groups.tenant_id = assignment.tenant_id
+             AND groups.group_id = assignment.group_id
+             AND groups.is_active
+            WHERE assignment.tenant_id = @tenant_id
+              AND assignment.effect = 'Allow'
+              AND (
+                  (assignment.subject_type = 'User' AND assignment.user_id = @user_id)
+                  OR (assignment.subject_type = 'Group' AND groups.group_id IS NOT NULL AND (
+                      (groups.source = 'Native' AND EXISTS (
+                          SELECT 1 FROM repository_group_memberships membership
+                          WHERE membership.tenant_id = assignment.tenant_id
+                            AND membership.group_id = assignment.group_id
+                            AND membership.user_id = @user_id))
+                      OR (groups.source = 'External' AND EXISTS (
+                          SELECT 1 FROM repository_user_external_groups snapshot
+                          WHERE snapshot.tenant_id = assignment.tenant_id
+                            AND snapshot.user_id = @user_id
+                            AND snapshot.external_group_id = groups.external_group_id)))))
             """;
-        await using var command = new NpgsqlCommand(sql, connection, transaction);
-        command.Parameters.AddWithValue(
-            "profile_ids", NpgsqlDbType.Array | NpgsqlDbType.Uuid,
-            profiles.Select(value => value.AccessProfileId).ToArray());
-        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
-        while (await reader.ReadAsync(cancellationToken)) permissions.Add(reader.GetString(0));
+        await using var roleCommand = new NpgsqlCommand(roleSql, connection, transaction);
+        roleCommand.Parameters.AddWithValue("tenant_id", tenantId);
+        roleCommand.Parameters.AddWithValue("user_id", userId);
+        await using var roleReader = await roleCommand.ExecuteReaderAsync(cancellationToken);
+        while (await roleReader.ReadAsync(cancellationToken)) permissions.Add(roleReader.GetString(0));
         return permissions;
     }
 
